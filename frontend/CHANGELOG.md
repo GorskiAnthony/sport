@@ -1,3 +1,19 @@
+## [frontend-v1.16.0](https://github.com/GorskiAnthony/sport/compare/frontend-v1.15.6...frontend-v1.16.0) (2026-09-29)
+
+## [frontend-v1.15.6](https://github.com/GorskiAnthony/sport/compare/frontend-v1.15.5...frontend-v1.15.6) (2026-09-29)
+
+## [frontend-v1.15.5](https://github.com/GorskiAnthony/sport/compare/frontend-v1.15.4...frontend-v1.15.5) (2026-09-28)
+
+## [frontend-v1.15.4](https://github.com/GorskiAnthony/sport/compare/frontend-v1.15.3...frontend-v1.15.4) (2026-09-27)
+
+## [frontend-v1.15.3](https://github.com/GorskiAnthony/sport/compare/frontend-v1.15.2...frontend-v1.15.3) (2026-09-26)
+
+## [frontend-v1.15.2](https://github.com/GorskiAnthony/sport/compare/frontend-v1.15.1...frontend-v1.15.2) (2026-09-26)
+
+## [frontend-v1.15.1](https://github.com/GorskiAnthony/sport/compare/frontend-v1.15.0...frontend-v1.15.1) (2026-09-26)
+
+## [frontend-v1.15.0](https://github.com/GorskiAnthony/sport/compare/frontend-v1.14.0...frontend-v1.15.0) (2026-09-26)
+
 ## [frontend-v1.14.0](https://github.com/GorskiAnthony/sport/compare/frontend-v1.13.0...frontend-v1.14.0) (2026-09-26)
 
 ## [frontend-v1.13.0](https://github.com/GorskiAnthony/sport/compare/frontend-v1.12.0...frontend-v1.13.0) (2026-07-27)
