@@ -29,7 +29,7 @@ import { BracketService } from '../../core/services/bracket.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { TournamentFormat } from '../../core/models/tournament.model';
 import { Plan } from '../../core/models/user.model';
-import { FormatPicker } from '../../shared/ui/format-picker/format-picker';
+import { FormatPickerComponent } from '../../shared/ui/format-picker/format-picker';
 import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state';
 import { todayIsoDate } from '../../shared/utils/today';
 import { SPORTS } from '../../shared/utils/sports';
@@ -77,7 +77,7 @@ const TEAM_CATEGORIES = CATEGORY_LIST.map((category) => category.label);
     IonText,
     IonSpinner,
     IonIcon,
-    FormatPicker,
+    FormatPickerComponent,
     EmptyStateComponent,
   ],
 })

@@ -1,15 +1,15 @@
 import { TestBed } from '@angular/core/testing';
-import { FormatPicker } from './format-picker';
+import { FormatPickerComponent } from './format-picker';
 
 describe('FormatPicker', () => {
-  function createPicker(): FormatPicker {
-    const fixture = TestBed.createComponent(FormatPicker);
+  function createPicker(): FormatPickerComponent {
+    const fixture = TestBed.createComponent(FormatPickerComponent);
     fixture.detectChanges();
     return fixture.componentInstance;
   }
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [FormatPicker] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [FormatPickerComponent] }).compileComponents();
   });
 
   it('starts with no format selected', () => {

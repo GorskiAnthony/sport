@@ -33,7 +33,7 @@ const OPTIONS: FormatOption[] = [
   templateUrl: './format-picker.html',
   imports: [IonRadioGroup, IonRadio, IonItem, IonLabel, IonText],
 })
-export class FormatPicker {
+export class FormatPickerComponent {
   readonly options = OPTIONS;
   readonly value = model<TournamentFormat | null>(null);
 

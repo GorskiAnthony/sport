@@ -44,7 +44,7 @@ import { BracketService } from '../../core/services/bracket.service';
 import { TournamentDetail, TournamentFormat } from '../../core/models/tournament.model';
 import { Match } from '../../core/models/match.model';
 import { Team } from '../../core/models/team.model';
-import { FormatPicker } from '../../shared/ui/format-picker/format-picker';
+import { FormatPickerComponent } from '../../shared/ui/format-picker/format-picker';
 import { BreadcrumbComponent, BreadcrumbSegment } from '../../shared/ui/breadcrumb/breadcrumb';
 import { StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge';
 import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state';
@@ -97,7 +97,7 @@ const TEAM_CATEGORIES = CATEGORY_LIST.map((category) => category.label);
     IonIcon,
     IonText,
     IonSpinner,
-    FormatPicker,
+    FormatPickerComponent,
     StatusBadgeComponent,
     EmptyStateComponent,
     MatchRowComponent,
