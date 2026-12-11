@@ -8,6 +8,7 @@ import { SPORTS } from '../../utils/sports';
 import { TOURNAMENT_CATEGORY_LABELS } from '../../utils/tournament-category';
 import { hapticTap } from '../../utils/haptics';
 import { StatusBadgeComponent } from '../status-badge/status-badge';
+import { genderSuffix } from '../../utils/scoring';
 
 /** Carte de tournoi pour la liste organisateur — remplace la ligne ion-item par défaut. Icône
  *  sport en emoji (même logique que frontend/src/app/shared/ui/sport-icon : lookup par id,
@@ -29,7 +30,9 @@ export class TournamentCardComponent {
 
   readonly sportIcon = computed(() => SPORTS.find((s) => s.id === this.tournament().sport)?.icon ?? '🏆');
   readonly sportLabel = computed(() => SPORTS.find((s) => s.id === this.tournament().sport)?.label ?? this.tournament().sport);
-  readonly categoryLabel = computed(() => TOURNAMENT_CATEGORY_LABELS[this.tournament().category] ?? this.tournament().category);
+  readonly categoryLabel = computed(
+    () => (TOURNAMENT_CATEGORY_LABELS[this.tournament().category] ?? this.tournament().category) + genderSuffix(this.tournament().gender),
+  );
   readonly statusLabel = computed(() => TOURNAMENT_STATUS_LABELS[this.tournament().status]);
   readonly statusColor = computed(() => TOURNAMENT_STATUS_COLORS[this.tournament().status]);
 

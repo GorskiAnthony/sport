@@ -29,13 +29,14 @@ public class MatchController {
     }
 
     @GetMapping("/tournament/{tournamentId}")
-    public ApiResponse<List<MatchResponse>> findByTournament(@PathVariable Long tournamentId) {
-        return ApiResponse.of(matchService.findByTournament(tournamentId));
+    public ApiResponse<List<MatchResponse>> findByTournament(@AuthenticationPrincipal JwtPrincipal principal,
+                                                                @PathVariable Long tournamentId) {
+        return ApiResponse.of(matchService.findByTournament(tournamentId, principal == null ? null : principal.userId()));
     }
 
     @GetMapping("/{id}")
-    public ApiResponse<MatchResponse> findById(@PathVariable Long id) {
-        return ApiResponse.of(matchService.findById(id));
+    public ApiResponse<MatchResponse> findById(@AuthenticationPrincipal JwtPrincipal principal, @PathVariable Long id) {
+        return ApiResponse.of(matchService.findById(id, principal == null ? null : principal.userId()));
     }
 
     @PostMapping

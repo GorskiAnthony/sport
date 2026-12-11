@@ -21,7 +21,7 @@
                     @if (match.status === 'FORFEIT') {
                       <span class="text-red-400 text-xs font-semibold">Forfait</span>
                     } @else if (match.homeScore !== null && match.awayScore !== null) {
-                      {{ match.homeScore }} – {{ match.awayScore }}
+                      {{ match.homeScore }} – {{ match.awayScore }} <span class="text-slate-400 text-xs">{{ penalties(match) }}</span>
                     } @else if (match.status === 'ONGOING') {
                       <span class="inline-flex items-center gap-1.5 text-green-400">
                         <span class="relative flex w-1.5 h-1.5" aria-hidden="true">

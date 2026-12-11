@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -10,8 +10,7 @@ import { Team } from '../../../core/models/team.model';
 import { TournamentSummary } from '../../../core/models/tournament.model';
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmModal } from '../../../shared/ui/confirm-modal/confirm-modal';
-import { CATEGORIES as CATEGORY_LIST } from '../../../shared/utils/categories';
-import { TOURNAMENT_CATEGORY_LABELS } from '../../../shared/utils/labels';
+import { categoriesForSport, defaultTeamCategory, normalizeCategoryLabel } from '../../../shared/utils/categories';
 
 interface ImportedRow {
   name: string;
@@ -27,7 +26,6 @@ interface TeamForm {
 }
 
 const EMPTY_FORM: TeamForm = { name: '', category: 'U15', contact: '', logo: '' };
-const CATEGORIES = CATEGORY_LIST.map((category) => category.label);
 const CAT_STYLES: Record<string, string> = {
   U13: 'bg-pink-500/20 text-pink-400',
   U15: 'bg-green-500/20 text-green-400',
@@ -49,7 +47,10 @@ export class DashboardTeamsPage implements OnInit {
   private readonly tournamentService = inject(TournamentService);
   private readonly toast = inject(ToastService);
 
-  readonly categories = CATEGORIES;
+  readonly categories = computed(() => {
+    const sport = this.tournaments().find((t) => t.id === this.selectedTournamentId())?.sport ?? '';
+    return categoriesForSport(sport, this.form().category).map((c) => c.label);
+  });
   readonly catStyles = CAT_STYLES;
 
   readonly tournaments = signal<TournamentSummary[]>([]);
@@ -98,8 +99,8 @@ export class DashboardTeamsPage implements OnInit {
 
   openAdd(): void {
     this.editId.set(null);
-    const tournamentCategory = this.tournaments().find((t) => t.id === this.selectedTournamentId())?.category;
-    const defaultCategory = TOURNAMENT_CATEGORY_LABELS[tournamentCategory ?? ''] ?? 'U15';
+    const tournament = this.tournaments().find((t) => t.id === this.selectedTournamentId());
+    const defaultCategory = defaultTeamCategory(tournament?.sport ?? '', tournament?.category ?? '');
     this.form.set({ ...EMPTY_FORM, category: defaultCategory });
     this.panelOpen.set(true);
   }
@@ -193,13 +194,13 @@ export class DashboardTeamsPage implements OnInit {
     const firstCell = splitLine(lines[0])[0]?.toLowerCase();
     const dataLines = ['nom', 'name', 'équipe', 'equipe'].includes(firstCell) ? lines.slice(1) : lines;
 
-    const tournamentCategory = this.tournaments().find((t) => t.id === this.selectedTournamentId())?.category;
-    const defaultCategory = TOURNAMENT_CATEGORY_LABELS[tournamentCategory ?? ''] ?? 'U15';
+    const tournament = this.tournaments().find((t) => t.id === this.selectedTournamentId());
+    const defaultCategory = defaultTeamCategory(tournament?.sport ?? '', tournament?.category ?? '');
 
     return dataLines
       .map((line) => {
         const [name, category, contact] = splitLine(line);
-        return { name: name ?? '', category: category?.toUpperCase() || defaultCategory, contact: contact ?? '' };
+        return { name: name ?? '', category: category ? normalizeCategoryLabel(category) : defaultCategory, contact: contact ?? '' };
       })
       .filter((row) => row.name.length > 0);
   }

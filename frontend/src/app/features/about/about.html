@@ -41,6 +41,9 @@
           <img class="w-20 h-20 rounded-full object-cover border-2 border-green-500/30 mx-auto mb-3" alt="{{ member.name }}" src="{{ member.avatar }}" />
           <p class="text-white font-semibold">{{ member.name }}</p>
           <p class="text-slate-400 text-sm">{{ member.role }}</p>
+          <a [href]="member.url" rel="author" class="text-green-400 hover:text-green-300 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-500 rounded">
+            {{ member.urlLabel }}
+          </a>
         </div>
       }
     </div>

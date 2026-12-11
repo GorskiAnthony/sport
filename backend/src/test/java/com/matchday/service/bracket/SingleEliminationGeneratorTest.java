@@ -130,4 +130,22 @@ class SingleEliminationGeneratorTest {
             match.setStatus(MatchStatus.FINISHED);
         }
     }
+
+    @Test
+    void penaltiesDecideADrawnMatch() {
+        Tournament cup = new Tournament("Cup", "football", "u15", "Lyon",
+                LocalDate.of(2026, 8, 1), LocalDate.of(2026, 8, 5), 8, null);
+        Team home = new Team("A", "u15", cup);
+        Team away = new Team("B", "u15", cup);
+        com.matchday.domain.Match match = new com.matchday.domain.Match(cup, home, away, "Finale", java.time.Instant.now());
+        match.setHomeScore(1);
+        match.setAwayScore(1);
+        match.setHomePenalties(3);
+        match.setAwayPenalties(4);
+        match.setStatus(com.matchday.domain.MatchStatus.FINISHED);
+
+        var result = new SingleEliminationGenerator().advance(cup, java.util.List.of(match), java.util.List.of(), 1);
+
+        org.assertj.core.api.Assertions.assertThat(result.champion()).isSameAs(away);
+    }
 }

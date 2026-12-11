@@ -30,6 +30,19 @@ Tu bascules entre comptes via ce même menu.
   se fait en interne sur `metadata.type == "EVENT_PASS"` (voir `SubscriptionService.onCheckoutCompleted`).
   Pas besoin de deux endpoints webhook séparés dans Stripe.
 
+## Codes promo
+
+Les deux pages Checkout (abonnements et Pass Événement) affichent un champ "code promo"
+(`allow_promotion_codes`). Tout se gère dans le dashboard Stripe, sans redéploiement :
+
+1. Catalogue produits → Coupons → créer un coupon (pourcentage ou montant, durée, produits
+   concernés).
+2. Sur ce coupon, ajouter un **code promotionnel** : c'est ce texte que le client saisit. Un coupon
+   sans code promotionnel n'est pas saisissable dans Checkout.
+
+Les coupons et codes sont distincts entre les modes Test et Live. Un abonné qui change de plan
+depuis l'application ne repasse pas par Checkout, donc ne voit pas ce champ.
+
 ## Où trouver chaque valeur dans le dashboard Stripe
 
 Les clés API (Publishable/Secret) sont sur une page, le webhook secret et les Price ID sont

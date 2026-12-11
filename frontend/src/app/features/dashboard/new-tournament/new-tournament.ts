@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { forkJoin } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -16,8 +16,8 @@ import { FormatPicker } from '../../../shared/ui/format-picker/format-picker';
 import { ConfirmModal } from '../../../shared/ui/confirm-modal/confirm-modal';
 import { todayIsoDate } from '../../../shared/utils/today';
 import { SPORTS as SPORT_LIST } from '../../../shared/utils/sports';
-import { CATEGORIES as CATEGORY_LIST } from '../../../shared/utils/categories';
-import { TOURNAMENT_CATEGORY_LABELS } from '../../../shared/utils/labels';
+import { categoriesForSport, defaultTeamCategory } from '../../../shared/utils/categories';
+import { defaultPoints, GENDERS, TournamentGender, toPoints } from '../../../shared/utils/scoring';
 import { LucideLock } from '@lucide/angular';
 
 interface FormErrors {
@@ -45,12 +45,7 @@ const SPORTS: FormSelectOption[] = SPORT_LIST.map((sport) => ({
   label: `${sport.label} ${sport.icon}`,
 }));
 
-const CATEGORIES: FormSelectOption[] = CATEGORY_LIST.map((category) => ({
-  value: category.id,
-  label: category.label,
-}));
-
-const TEAM_CATEGORIES = CATEGORY_LIST.map((category) => category.label);
+const GENDER_OPTIONS: FormSelectOption[] = GENDERS.map((g) => ({ value: g.id, label: g.label }));
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -70,8 +65,11 @@ export class DashboardNewTournamentPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
 
   readonly sports = SPORTS;
-  readonly categories = CATEGORIES;
-  readonly teamCategories = TEAM_CATEGORIES;
+  readonly genders = GENDER_OPTIONS;
+  readonly categories = computed(() =>
+    categoriesForSport(this.sport(), this.category()).map((c) => ({ value: c.id, label: c.label })),
+  );
+  readonly teamCategories = computed(() => categoriesForSport(this.sport(), this.category()).map((c) => c.label));
 
   readonly step = signal<1 | 2>(1);
   readonly planBlocked = signal(false);
@@ -85,6 +83,10 @@ export class DashboardNewTournamentPage implements OnInit {
   readonly name = signal('');
   readonly sport = signal('');
   readonly category = signal('');
+  readonly gender = signal('');
+  readonly pointsWin = signal('3');
+  readonly pointsDraw = signal('1');
+  readonly pointsLoss = signal('0');
   readonly format = signal<TournamentFormat | null>(null);
   readonly location = signal('');
   readonly startDate = signal(todayIsoDate());
@@ -140,6 +142,15 @@ export class DashboardNewTournamentPage implements OnInit {
     this.confirmEventPass();
   }
 
+  /** Un changement de sport vide la catégorie qui n'y existe pas et repropose le barème usuel. */
+  onSportChange(): void {
+    if (!categoriesForSport(this.sport()).some((c) => c.id === this.category())) this.category.set('');
+    const points = defaultPoints(this.sport());
+    this.pointsWin.set(String(points.pointsWin));
+    this.pointsDraw.set(String(points.pointsDraw));
+    this.pointsLoss.set(String(points.pointsLoss));
+  }
+
   private validate(): FormErrors {
     const next: FormErrors = {};
     if (!this.name().trim()) next.name = 'Requis.';
@@ -167,6 +178,10 @@ export class DashboardNewTournamentPage implements OnInit {
         name: this.name(),
         sport: this.sport(),
         category: this.category(),
+        gender: (this.gender() || undefined) as TournamentGender | undefined,
+        pointsWin: toPoints(this.pointsWin(), defaultPoints(this.sport()).pointsWin),
+        pointsDraw: toPoints(this.pointsDraw(), defaultPoints(this.sport()).pointsDraw),
+        pointsLoss: toPoints(this.pointsLoss(), defaultPoints(this.sport()).pointsLoss),
         location: this.location(),
         startDate: this.startDate(),
         endDate: this.endDate(),
@@ -189,7 +204,7 @@ export class DashboardNewTournamentPage implements OnInit {
   }
 
   addTeamRow(): void {
-    const defaultCategory = TOURNAMENT_CATEGORY_LABELS[this.category()] ?? 'U15';
+    const defaultCategory = defaultTeamCategory(this.sport(), this.category());
     this.teams.update((rows) => [...rows, { name: '', category: defaultCategory }]);
   }
 

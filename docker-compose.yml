@@ -56,7 +56,7 @@ services:
   #     context: ./mobile
   #   ports:
   #     - "8100:80"
-  #   Réservé — service à activer une fois l'app mobile initialisée (voir mobile/README.md).
+  #   Désactivé par défaut — l'app mobile se lance à part (voir mobile/README.md).
 
 volumes:
   postgres-data:

@@ -103,15 +103,10 @@ class NotificationServiceTest {
     }
 
     @Test
-    void markAllReadMarksEveryNotificationForUser() {
-        Notification a = new Notification(user(1L), tournament(), null, NotificationType.MATCH_FINISHED, "Fin !");
-        Notification b = new Notification(user(1L), tournament(), null, NotificationType.MATCH_STARTED, "Début !");
-        when(notificationRepository.findByUserIdOrderByCreatedAtDesc(1L)).thenReturn(List.of(a, b));
-
+    void markAllReadDelegatesASingleBulkUpdate() {
         service.markAllRead(1L);
 
-        assertThat(a.isRead()).isTrue();
-        assertThat(b.isRead()).isTrue();
+        verify(notificationRepository).markAllReadByUserId(1L);
     }
 
     @Test

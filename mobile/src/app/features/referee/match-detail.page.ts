@@ -28,6 +28,7 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state';
 import { MATCH_STATUS_COLORS, MATCH_STATUS_LABELS } from '../../shared/utils/match-status';
 import { hapticSuccess, hapticTap } from '../../shared/utils/haptics';
 import { BreadcrumbComponent, BreadcrumbSegment } from '../../shared/ui/breadcrumb/breadcrumb';
+import { isKnockoutPhase, penaltiesLabel } from '../../shared/utils/match-result';
 
 @Component({
   selector: 'app-match-detail',
@@ -75,6 +76,7 @@ export class MatchDetailPage implements ViewWillEnter {
   readonly error = signal(false);
   readonly starting = signal(false);
   readonly submitting = signal(false);
+  readonly penalties = penaltiesLabel;
 
   // Reflète le score confirmé par le serveur — chaque tap +/- part immédiatement en réseau
   // (voir adjustScore) : mise à jour optimiste locale, réconciliée avec la réponse serveur en
@@ -218,6 +220,11 @@ export class MatchDetailPage implements ViewWillEnter {
       return;
     }
 
+    if (this.homeScore() === this.awayScore() && isKnockoutPhase(this.match()?.phase ?? null)) {
+      await this.askPenalties();
+      return;
+    }
+
     const alert = await this.alertController.create({
       header: 'Terminer le match ?',
       message: `Score final : ${this.homeScore()} - ${this.awayScore()}. Cette action est définitive.`,
@@ -229,10 +236,40 @@ export class MatchDetailPage implements ViewWillEnter {
     await alert.present();
   }
 
-  finish(): void {
+  /** Match nul à élimination directe : il faut un qualifié pour passer au tour suivant. */
+  private async askPenalties(): Promise<void> {
+    const m = this.match();
+    const alert = await this.alertController.create({
+      header: 'Tirs au but',
+      message: `Match nul ${this.homeScore()} - ${this.awayScore()}. Saisissez le résultat de la séance.`,
+      inputs: [
+        { name: 'home', type: 'number', min: 0, placeholder: m?.homeTeam.name },
+        { name: 'away', type: 'number', min: 0, placeholder: m?.awayTeam.name },
+      ],
+      buttons: [
+        { text: 'Annuler', role: 'cancel' },
+        {
+          text: 'Terminer le match',
+          // false garde la fenêtre ouverte tant que la saisie ne désigne pas de vainqueur.
+          handler: (values: { home: string; away: string }) => {
+            const home = Number(values.home);
+            const away = Number(values.away);
+            if (!values.home || !values.away || !Number.isInteger(home) || !Number.isInteger(away) || home < 0 || away < 0 || home === away) {
+              return false;
+            }
+            this.finish({ homePenalties: home, awayPenalties: away });
+            return true;
+          },
+        },
+      ],
+    });
+    await alert.present();
+  }
+
+  finish(shootout: { homePenalties?: number; awayPenalties?: number } = {}): void {
     this.submitting.set(true);
     this.matchService
-      .updateScore(this.matchId, { homeScore: this.homeScore(), awayScore: this.awayScore() })
+      .updateScore(this.matchId, { homeScore: this.homeScore(), awayScore: this.awayScore(), ...shootout })
       .subscribe({
         next: (match) => {
           this.match.set(match);

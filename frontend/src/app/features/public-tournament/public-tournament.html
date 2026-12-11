@@ -14,7 +14,7 @@
         <app-sport-icon [sport]="tournament()!.sport" size="lg" />
         <div>
           <h1 class="text-white text-3xl font-extrabold">{{ tournament()!.name }}</h1>
-          <p class="text-slate-400">{{ categoryLabel(tournament()!.category) }} · {{ sportLabel(tournament()!.sport) }}</p>
+          <p class="text-slate-400">{{ categoryLabel(tournament()!.category, tournament()!.gender) }} · {{ sportLabel(tournament()!.sport) }}</p>
         </div>
       </div>
       <dl class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
@@ -134,7 +134,7 @@
     }
 
     @if (groupStandingsData().length > 0) {
-      <app-group-standings [groups]="groupStandingsData()" />
+      <app-group-standings [groups]="groupStandingsData()" [points]="tournament()!" />
     }
 
     @if (roundPlanningGroups().length > 0) {
@@ -159,7 +159,7 @@
                       @if (match.status === 'FORFEIT') {
                         <span class="text-red-400 text-xs font-semibold">Forfait</span>
                       } @else if (match.homeScore !== null && match.awayScore !== null) {
-                        {{ match.homeScore }} – {{ match.awayScore }}
+                        {{ match.homeScore }} – {{ match.awayScore }} <span class="text-slate-400 text-xs">{{ penalties(match) }}</span>
                       } @else if (match.status === 'ONGOING') {
                         <span class="inline-flex items-center gap-1.5 text-green-400">
                           <span class="relative flex w-1.5 h-1.5" aria-hidden="true">

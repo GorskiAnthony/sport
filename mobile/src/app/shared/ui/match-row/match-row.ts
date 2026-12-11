@@ -26,6 +26,8 @@ export class MatchRowComponent {
   readonly awayTeamName = input.required<string>();
   readonly homeScore = input<number | null>(null);
   readonly awayScore = input<number | null>(null);
+  /** Précision sous le score, ex. « t.a.b. 4-3 ». */
+  readonly note = input('');
   readonly status = input<MatchStatus | undefined>(undefined);
   readonly phase = input<string | null>(null);
   readonly showStatusBadge = input(false);

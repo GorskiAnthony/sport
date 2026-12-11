@@ -53,7 +53,7 @@ public class NotificationService {
 
     @Transactional
     public void markAllRead(Long userId) {
-        notificationRepository.findByUserIdOrderByCreatedAtDesc(userId).forEach(n -> n.setRead(true));
+        notificationRepository.markAllReadByUserId(userId);
     }
 
     /** Notifies every spectator following {@code team} about a tournament/match event, both

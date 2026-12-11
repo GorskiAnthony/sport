@@ -6,6 +6,7 @@ import { TournamentDetail } from '../../core/models/tournament.model';
 import { SPORT_ICONS, SPORT_LABELS, TOURNAMENT_CATEGORY_LABELS } from '../../shared/utils/labels';
 import { formatDateFr } from '../../shared/utils/date';
 import { tournamentShareSlug } from '../../shared/utils/slug';
+import { genderSuffix, TournamentGender } from '../../shared/utils/scoring';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,8 +48,8 @@ export class PrintTournamentPage implements OnInit {
     return SPORT_LABELS[sport] ?? sport;
   }
 
-  categoryLabel(category: string): string {
-    return TOURNAMENT_CATEGORY_LABELS[category] ?? category;
+  categoryLabel(category: string, gender?: TournamentGender | null): string {
+    return (TOURNAMENT_CATEGORY_LABELS[category] ?? category) + genderSuffix(gender);
   }
 
   dateRange(t: TournamentDetail): string {

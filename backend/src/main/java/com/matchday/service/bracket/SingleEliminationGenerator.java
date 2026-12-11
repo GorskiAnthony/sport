@@ -77,10 +77,15 @@ public class SingleEliminationGenerator implements BracketGenerator {
             if (match.getStatus() != MatchStatus.FINISHED || match.getHomeScore() == null || match.getAwayScore() == null) {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "Le tour en cours n'est pas terminé.");
             }
-            if (match.getHomeScore().equals(match.getAwayScore())) {
-                throw new ApiException(HttpStatus.BAD_REQUEST, "Chaque match à élimination directe doit avoir un vainqueur.");
+            int difference = match.getHomeScore() - match.getAwayScore();
+            if (difference == 0 && match.getHomePenalties() != null && match.getAwayPenalties() != null) {
+                difference = match.getHomePenalties() - match.getAwayPenalties();
             }
-            winners.add(match.getHomeScore() > match.getAwayScore() ? match.getHomeTeam() : match.getAwayTeam());
+            if (difference == 0) {
+                throw new ApiException(HttpStatus.BAD_REQUEST,
+                        "Chaque match à élimination directe doit avoir un vainqueur : saisissez les tirs au but.");
+            }
+            winners.add(difference > 0 ? match.getHomeTeam() : match.getAwayTeam());
         }
         winners.addAll(byeTeamsCarriedOver);
 

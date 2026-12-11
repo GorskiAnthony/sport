@@ -1,5 +1,6 @@
 package com.matchday.dto.tournament;
 
+import com.matchday.domain.TournamentGender;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -28,6 +29,10 @@ public record TournamentRequest(
         String sponsorClickUrl,
         String format,
         Boolean splitEnabled,
-        Boolean useEventPass
+        Boolean useEventPass,
+        TournamentGender gender,
+        Integer pointsWin,
+        Integer pointsDraw,
+        Integer pointsLoss
 ) {
 }

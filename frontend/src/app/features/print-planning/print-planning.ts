@@ -9,6 +9,7 @@ import { StandingsGroup } from '../../shared/ui/group-standings/group-standings'
 import { Round, groupMatchesIntoRounds } from '../../shared/utils/rounds';
 import { formatDateFr } from '../../shared/utils/date';
 import { SPORT_LABELS, TOURNAMENT_CATEGORY_LABELS } from '../../shared/utils/labels';
+import { genderSuffix, TournamentGender } from '../../shared/utils/scoring';
 
 const GROUP_PHASE_PREFIX = 'Groupe ';
 
@@ -63,8 +64,8 @@ export class PrintPlanningPage implements OnInit {
     return SPORT_LABELS[sport] ?? sport;
   }
 
-  categoryLabel(category: string): string {
-    return TOURNAMENT_CATEGORY_LABELS[category] ?? category;
+  categoryLabel(category: string, gender?: TournamentGender | null): string {
+    return (TOURNAMENT_CATEGORY_LABELS[category] ?? category) + genderSuffix(gender);
   }
 
   restingLabel(teams: Team[]): string {

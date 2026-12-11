@@ -91,6 +91,9 @@
           <span class="score-value font-mono">{{ m.homeScore ?? '–' }} : {{ m.awayScore ?? '–' }}</span>
           <span class="team-name">{{ m.awayTeam.name }}</span>
         </div>
+        @if (penalties(m); as shootout) {
+          <p class="meta">{{ shootout }}</p>
+        }
       }
     }
   }

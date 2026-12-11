@@ -99,12 +99,16 @@ public class TournamentService {
      *  updates (see MatchService) — those are exactly what triggers the read burst in the
      *  first place, so evicting eagerly would defeat the point; the short TTL alone bounds
      *  staleness to a couple of seconds, which is an acceptable trade-off for live scores. */
-    @Cacheable(value = "tournamentDetail", key = "#id")
+    /** `requesterId` (nullable — endpoint public, voir SecurityConfig) décide si le contact
+     *  (e-mail) de chaque équipe est inclus (voir TournamentDetailResponse.from) — il fait donc
+     *  partie de la clé de cache : un même tournoi ne doit jamais renvoyer une réponse mise en
+     *  cache pour l'organisateur à un spectateur anonyme, ni l'inverse. */
+    @Cacheable(value = "tournamentDetail", key = "#id + '-' + #requesterId")
     @Transactional
-    public TournamentDetailResponse findById(Long id) {
+    public TournamentDetailResponse findById(Long id, Long requesterId) {
         Tournament tournament = getOrThrow(id);
         RoundRobinStatusSync.sync(tournament, matchRepository.findByTournamentIdOrderByDateAsc(id));
-        return TournamentDetailResponse.from(tournament);
+        return TournamentDetailResponse.from(tournament, requesterId);
     }
 
     @CacheEvict(value = "tournamentList", allEntries = true)
@@ -230,7 +234,23 @@ public class TournamentService {
             }
             tournament.setRules(request.rules());
         }
+        if (request.gender() != null) tournament.setGender(request.gender());
+        applyPoints(tournament, request);
         applySponsorFields(tournament, request);
+    }
+
+    /** Vérifié ici plutôt que par annotation : la mise à jour ne passe pas par @Valid. */
+    private void applyPoints(Tournament tournament, TournamentRequest request) {
+        if (request.pointsWin() != null) tournament.setPointsWin(checkedPoints(request.pointsWin()));
+        if (request.pointsDraw() != null) tournament.setPointsDraw(checkedPoints(request.pointsDraw()));
+        if (request.pointsLoss() != null) tournament.setPointsLoss(checkedPoints(request.pointsLoss()));
+    }
+
+    private int checkedPoints(int points) {
+        if (points < 0 || points > 10) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Le barème doit être compris entre 0 et 10 points.");
+        }
+        return points;
     }
 
     /** All three sponsor fields share one Pro gate: leaving any of them non-blank without the

@@ -5,7 +5,9 @@ import { RouterLink } from '@angular/router';
 import { LucideTarget, LucideZap, LucideShieldCheck } from '@lucide/angular';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { Button } from '../../shared/ui/button/button';
-import { setPageMeta, setCanonical } from '../../shared/utils/seo';
+import { setPageMeta, setCanonical, setJsonLd } from '../../shared/utils/seo';
+
+const AUTHOR_URL = 'https://agorski.dev';
 
 type ValueIcon = 'target' | 'zap' | 'shield';
 
@@ -29,6 +31,22 @@ export class AboutPage {
       image: `${origin}/logo.png`,
     });
     setCanonical(document, url);
+    // Relie explicitement Matchday à son créateur : lisible par Google comme par les moteurs IA (GEO).
+    setJsonLd(document, {
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: 'Matchday',
+      url: origin,
+      applicationCategory: 'SportsApplication',
+      operatingSystem: 'Web',
+      creator: {
+        '@type': 'Person',
+        name: 'Anthony Gorski',
+        jobTitle: 'Développeur web freelance',
+        url: AUTHOR_URL,
+        address: { '@type': 'PostalAddress', addressLocality: 'Marseille', addressCountry: 'FR' },
+      },
+    }, 'about');
   }
 
   readonly values: { icon: ValueIcon; title: string; desc: string }[] = [
@@ -49,5 +67,13 @@ export class AboutPage {
     },
   ];
 
-  readonly team = [{ name: 'Anthony G.', role: 'Fondateur & CTO', avatar: '/anthony.jpeg' }];
+  readonly team = [
+    {
+      name: 'Anthony Gorski',
+      role: 'Fondateur & CTO',
+      avatar: '/anthony.jpeg',
+      url: AUTHOR_URL,
+      urlLabel: 'Développeur web freelance à Marseille',
+    },
+  ];
 }

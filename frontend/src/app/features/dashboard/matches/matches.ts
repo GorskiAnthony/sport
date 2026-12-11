@@ -9,6 +9,7 @@ import { Team } from '../../../core/models/team.model';
 import { TournamentSummary } from '../../../core/models/tournament.model';
 import { ToastService } from '../../../core/services/toast.service';
 import { ConfirmModal } from '../../../shared/ui/confirm-modal/confirm-modal';
+import { penaltiesLabel } from '../../../shared/utils/match-result';
 
 interface MatchForm {
   homeTeamId: string;
@@ -28,6 +29,7 @@ const EMPTY_FORM: MatchForm = { homeTeamId: '', awayTeamId: '', phase: '', date:
   templateUrl: './matches.html',
 })
 export class DashboardMatchesPage implements OnInit {
+  readonly penalties = penaltiesLabel;
   private readonly matchService = inject(MatchService);
   private readonly teamService = inject(TeamService);
   private readonly tournamentService = inject(TournamentService);

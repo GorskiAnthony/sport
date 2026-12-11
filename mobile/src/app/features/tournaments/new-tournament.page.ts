@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -29,11 +29,12 @@ import { BracketService } from '../../core/services/bracket.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { TournamentFormat } from '../../core/models/tournament.model';
 import { Plan } from '../../core/models/user.model';
-import { FormatPicker } from '../../shared/ui/format-picker/format-picker';
+import { FormatPickerComponent } from '../../shared/ui/format-picker/format-picker';
 import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state';
 import { todayIsoDate } from '../../shared/utils/today';
 import { SPORTS } from '../../shared/utils/sports';
-import { CATEGORIES as CATEGORY_LIST } from '../../shared/utils/categories';
+import { categoriesForSport, defaultTeamCategory } from '../../shared/utils/categories';
+import { defaultPoints, GENDERS, TournamentGender, toPoints } from '../../shared/utils/scoring';
 
 interface FormErrors {
   name?: string;
@@ -50,10 +51,6 @@ interface TeamRow {
 }
 
 const MAX_TOURNAMENTS_BY_PLAN: Record<Plan, number> = { FREE: 1, CLASSIC: Infinity, PRO: Infinity };
-
-const CATEGORIES = CATEGORY_LIST.map((category) => ({ value: category.id, label: category.label }));
-
-const TEAM_CATEGORIES = CATEGORY_LIST.map((category) => category.label);
 
 /** Portage mobile de frontend/src/app/features/dashboard/new-tournament/new-tournament.ts —
  *  même logique en deux étapes (détails puis équipes + format + génération du tableau), sans
@@ -77,7 +74,7 @@ const TEAM_CATEGORIES = CATEGORY_LIST.map((category) => category.label);
     IonText,
     IonSpinner,
     IonIcon,
-    FormatPicker,
+    FormatPickerComponent,
     EmptyStateComponent,
   ],
 })
@@ -91,8 +88,11 @@ export class NewTournamentPage implements ViewWillEnter {
   private readonly toastController = inject(ToastController);
 
   readonly sports = SPORTS;
-  readonly categories = CATEGORIES;
-  readonly teamCategories = TEAM_CATEGORIES;
+  readonly genders = GENDERS;
+  readonly categories = computed(() =>
+    categoriesForSport(this.sport(), this.category()).map((c) => ({ value: c.id, label: c.label })),
+  );
+  readonly teamCategories = computed(() => categoriesForSport(this.sport(), this.category()).map((c) => c.label));
 
   readonly step = signal<1 | 2>(1);
   readonly planBlocked = signal(false);
@@ -101,6 +101,10 @@ export class NewTournamentPage implements ViewWillEnter {
   readonly name = signal('');
   readonly sport = signal('');
   readonly category = signal('');
+  readonly gender = signal('');
+  readonly pointsWin = signal('3');
+  readonly pointsDraw = signal('1');
+  readonly pointsLoss = signal('0');
   readonly format = signal<TournamentFormat | null>(null);
   readonly location = signal('');
   readonly startDate = signal(todayIsoDate());
@@ -130,8 +134,25 @@ export class NewTournamentPage implements ViewWillEnter {
     this.name.set(value ?? '');
   }
 
+  /** ion-select réémet ionChange au remplissage du formulaire : on ignore un sport inchangé, sinon
+   *  le barème enregistré serait remplacé par celui du sport. */
   onSportChange(value: string | null | undefined): void {
-    this.sport.set(value ?? '');
+    const sport = value ?? '';
+    if (sport === this.sport()) return;
+    this.sport.set(sport);
+    if (!categoriesForSport(sport).some((c) => c.id === this.category())) this.category.set('');
+    const points = defaultPoints(sport);
+    this.pointsWin.set(String(points.pointsWin));
+    this.pointsDraw.set(String(points.pointsDraw));
+    this.pointsLoss.set(String(points.pointsLoss));
+  }
+
+  onGenderChange(value: string | null | undefined): void {
+    this.gender.set(value ?? '');
+  }
+
+  onPointsInput(field: 'pointsWin' | 'pointsDraw' | 'pointsLoss', value: string | null | undefined): void {
+    this[field].set(value ?? '');
   }
 
   onCategoryChange(value: string | null | undefined): void {
@@ -190,6 +211,10 @@ export class NewTournamentPage implements ViewWillEnter {
         name: this.name(),
         sport: this.sport(),
         category: this.category(),
+        gender: (this.gender() || undefined) as TournamentGender | undefined,
+        pointsWin: toPoints(this.pointsWin(), defaultPoints(this.sport()).pointsWin),
+        pointsDraw: toPoints(this.pointsDraw(), defaultPoints(this.sport()).pointsDraw),
+        pointsLoss: toPoints(this.pointsLoss(), defaultPoints(this.sport()).pointsLoss),
         // La colonne "location" est NOT NULL en base — toujours envoyer la chaîne (même vide),
         // jamais undefined (qui serait omis du JSON et ferait échouer l'insertion).
         location: this.location(),
@@ -212,7 +237,7 @@ export class NewTournamentPage implements ViewWillEnter {
   }
 
   addTeamRow(): void {
-    this.teams.update((rows) => [...rows, { name: '', category: 'U15' }]);
+    this.teams.update((rows) => [...rows, { name: '', category: defaultTeamCategory(this.sport(), this.category()) }]);
   }
 
   removeTeamRow(index: number): void {
@@ -225,7 +250,7 @@ export class NewTournamentPage implements ViewWillEnter {
   }
 
   updateTeamRowCategory(index: number, value: string | null | undefined): void {
-    const category = value ?? 'U15';
+    const category = value ?? defaultTeamCategory(this.sport(), this.category());
     this.teams.update((rows) => rows.map((row, i) => (i === index ? { ...row, category } : row)));
   }
 

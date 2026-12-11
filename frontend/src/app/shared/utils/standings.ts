@@ -1,5 +1,6 @@
 import { Match } from '../../core/models/match.model';
 import { Team } from '../../core/models/team.model';
+import { DEFAULT_POINTS, PointsScale } from './scoring';
 
 export interface Standing {
   name: string;
@@ -20,7 +21,12 @@ interface FairPlayTotal {
 
 /** Accepts anything with `teams`/`matches` (not just a full TournamentDetail) so it can be
  *  called once per group with a filtered subset of teams/matches. */
-export function computeStandings(tournament: { teams: Team[]; matches: Match[] }): Standing[] {
+export function computeStandings(
+  tournament: { teams: Team[]; matches: Match[] } & Partial<PointsScale>,
+): Standing[] {
+  const win = tournament.pointsWin ?? DEFAULT_POINTS.pointsWin;
+  const draw = tournament.pointsDraw ?? DEFAULT_POINTS.pointsDraw;
+  const loss = tournament.pointsLoss ?? DEFAULT_POINTS.pointsLoss;
   const stats: Record<string, Standing> = {};
   const fairPlayTotals: Record<string, FairPlayTotal> = {};
   const emptyStanding = (name: string): Standing => ({ name, j: 0, v: 0, n: 0, d: 0, bp: 0, bc: 0, pts: 0, fairPlay: null });
@@ -52,7 +58,7 @@ export function computeStandings(tournament: { teams: Team[]; matches: Match[] }
         const winnerName = m.forfeitedTeamId === m.homeTeam.id ? awayName : homeName;
         const loserName = winnerName === homeName ? awayName : homeName;
         stats[winnerName].v++;
-        stats[winnerName].pts += 3;
+        stats[winnerName].pts += win;
         stats[loserName].d++;
         return;
       }
@@ -66,17 +72,19 @@ export function computeStandings(tournament: { teams: Team[]; matches: Match[] }
 
       if (homeScore > awayScore) {
         stats[homeName].v++;
-        stats[homeName].pts += 3;
+        stats[homeName].pts += win;
+        stats[awayName].pts += loss;
         stats[awayName].d++;
       } else if (awayScore > homeScore) {
         stats[awayName].v++;
-        stats[awayName].pts += 3;
+        stats[awayName].pts += win;
+        stats[homeName].pts += loss;
         stats[homeName].d++;
       } else {
         stats[homeName].n++;
         stats[awayName].n++;
-        stats[homeName].pts++;
-        stats[awayName].pts++;
+        stats[homeName].pts += draw;
+        stats[awayName].pts += draw;
       }
     });
 
@@ -85,5 +93,34 @@ export function computeStandings(tournament: { teams: Team[]; matches: Match[] }
     standing.fairPlay = total ? Math.round((total.sum / total.count) * 10) / 10 : null;
   });
 
-  return Object.values(stats).sort((a, b) => b.pts - a.pts || b.bp - b.bc - (a.bp - a.bc));
+  return rank(Object.values(stats), tournament);
+}
+
+const compareOverall = (a: Standing, b: Standing) => b.pts - a.pts || b.bp - b.bc - (a.bp - a.bc) || b.bp - a.bp;
+
+/** Points, différence, buts marqués, puis confrontation directe entre les seules équipes encore à
+ *  égalité (même règle que GroupStandingsCalculator côté backend). */
+function rank(rows: Standing[], tournament: { teams: Team[]; matches: Match[] } & Partial<PointsScale>): Standing[] {
+  const sorted = [...rows].sort(compareOverall);
+  const result: Standing[] = [];
+  let start = 0;
+  while (start < sorted.length) {
+    let end = start + 1;
+    while (end < sorted.length && compareOverall(sorted[start], sorted[end]) === 0) end++;
+    const tied = sorted.slice(start, end);
+    // Un paquet qui couvre toutes les équipes ne peut pas être départagé davantage.
+    if (tied.length === 1 || tied.length === sorted.length) {
+      result.push(...tied);
+    } else {
+      const names = new Set(tied.map((row) => row.name));
+      const order = computeStandings({
+        ...tournament,
+        teams: tournament.teams.filter((team) => names.has(team.name)),
+        matches: tournament.matches.filter((m) => names.has(m.homeTeam.name) && names.has(m.awayTeam.name)),
+      }).map((row) => row.name);
+      result.push(...tied.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name)));
+    }
+    start = end;
+  }
+  return result;
 }

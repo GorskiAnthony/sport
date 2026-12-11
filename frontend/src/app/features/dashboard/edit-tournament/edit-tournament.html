@@ -15,9 +15,19 @@
     <form (submit)="$event.preventDefault(); submit()" class="bg-[#161B22] border border-white/10 rounded-xl p-5 space-y-4">
       <app-form-input id="et-name" label="Nom du tournoi" [(value)]="name" [required]="true" [error]="errors().name" />
       <div class="grid grid-cols-2 gap-4">
-        <app-form-select id="et-sport" label="Sport" [options]="sports" [(value)]="sport" [required]="true" [error]="errors().sport" />
-        <app-form-select id="et-cat" label="Catégorie" [options]="categories" [(value)]="category" [required]="true" [error]="errors().category" />
+        <app-form-select id="et-sport" label="Sport" [options]="sports" [(value)]="sport" (valueChange)="onSportChange()" [required]="true" [error]="errors().sport" />
+        <app-form-select id="et-cat" label="Catégorie" [options]="categories()" [(value)]="category" [required]="true" [error]="errors().category" />
       </div>
+      <app-form-select id="et-gender" label="Genre" placeholder="Non précisé" [options]="genders" [(value)]="gender" />
+      <fieldset>
+        <legend class="text-slate-300 text-sm font-medium mb-1.5">Barème de points</legend>
+        <div class="grid grid-cols-3 gap-4">
+          <app-form-input id="et-pts-win" label="Victoire" type="number" [(value)]="pointsWin" />
+          <app-form-input id="et-pts-draw" label="Nul" type="number" [(value)]="pointsDraw" />
+          <app-form-input id="et-pts-loss" label="Défaite" type="number" [(value)]="pointsLoss" />
+        </div>
+        <p class="text-slate-500 text-xs mt-1">Prérempli selon le sport : vérifiez avec le règlement de votre compétition.</p>
+      </fieldset>
       <app-form-input id="et-location" label="Lieu" [(value)]="location" />
       <div class="grid grid-cols-2 gap-4">
         <app-form-input id="et-start" label="Début" type="date" [(value)]="startDate" [required]="true" [error]="errors().startDate" />

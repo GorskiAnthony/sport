@@ -1,17 +1,13 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, computed, OnInit } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TeamService } from '../../core/services/team.service';
 import { ToastService } from '../../core/services/toast.service';
 import { Button } from '../../shared/ui/button/button';
 import { FormInput } from '../../shared/ui/form-input/form-input';
-import { FormSelect, FormSelectOption } from '../../shared/ui/form-select/form-select';
-import { CATEGORIES as CATEGORY_LIST } from '../../shared/utils/categories';
-
-const CATEGORIES: FormSelectOption[] = CATEGORY_LIST.map((category) => ({
-  value: category.label,
-  label: category.label,
-}));
+import { FormSelect } from '../../shared/ui/form-select/form-select';
+import { categoriesForSport, defaultTeamCategory } from '../../shared/utils/categories';
+import { TournamentService } from '../../core/services/tournament.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -20,22 +16,35 @@ const CATEGORIES: FormSelectOption[] = CATEGORY_LIST.map((category) => ({
   imports: [Button, FormInput, FormSelect],
   templateUrl: './add-team.html',
 })
-export class AddTeamPage {
+export class AddTeamPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly teamService = inject(TeamService);
   private readonly toast = inject(ToastService);
 
-  readonly categories = CATEGORIES;
+  private readonly tournamentService = inject(TournamentService);
+
+  private readonly sport = signal('');
+  readonly categories = computed(() =>
+    categoriesForSport(this.sport(), this.category()).map((c) => ({ value: c.label, label: c.label })),
+  );
 
   readonly name = signal('');
   readonly club = signal('');
-  readonly category = signal('U15');
+  readonly category = signal('');
   readonly contact = signal('');
   readonly logo = signal('');
   readonly loading = signal(false);
 
   private readonly tournamentId = Number(this.route.snapshot.queryParamMap.get('tournamentId'));
+
+  ngOnInit(): void {
+    if (!this.tournamentId) return;
+    this.tournamentService.getById(this.tournamentId).subscribe((tournament) => {
+      this.sport.set(tournament.sport);
+      if (!this.category()) this.category.set(defaultTeamCategory(tournament.sport, tournament.category));
+    });
+  }
 
   onFileSelected(event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0];
@@ -48,6 +57,10 @@ export class AddTeamPage {
   submit(): void {
     if (!this.name().trim()) {
       this.toast.error("Le nom de l'équipe est requis.");
+      return;
+    }
+    if (!this.category()) {
+      this.toast.error('Choisissez une catégorie.');
       return;
     }
     if (!this.tournamentId) {

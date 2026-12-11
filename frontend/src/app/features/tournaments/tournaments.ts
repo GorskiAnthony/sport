@@ -10,6 +10,7 @@ import { StatusBadge } from '../../shared/ui/status-badge/status-badge';
 import { SportIcon } from '../../shared/ui/sport-icon/sport-icon';
 import { SPORTS } from '../../shared/utils/sports';
 import { setPageMeta, setCanonical } from '../../shared/utils/seo';
+import { genderSuffix, TournamentGender } from '../../shared/utils/scoring';
 
 const PAGE_SIZES = [25, 50, 75, 100] as const;
 
@@ -124,7 +125,7 @@ export class TournamentsPage implements OnInit {
     return `${t.startDate} – ${t.endDate}`;
   }
 
-  categoryLabel(category: string): string {
-    return TOURNAMENT_CATEGORY_LABELS[category] ?? category;
+  categoryLabel(category: string, gender?: TournamentGender | null): string {
+    return (TOURNAMENT_CATEGORY_LABELS[category] ?? category) + genderSuffix(gender);
   }
 }

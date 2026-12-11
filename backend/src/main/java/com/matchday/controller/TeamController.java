@@ -54,13 +54,14 @@ public class TeamController {
     }
 
     @GetMapping("/tournament/{tournamentId}")
-    public ApiResponse<List<TeamResponse>> findByTournament(@PathVariable Long tournamentId) {
-        return ApiResponse.of(teamService.findByTournament(tournamentId));
+    public ApiResponse<List<TeamResponse>> findByTournament(@AuthenticationPrincipal JwtPrincipal principal,
+                                                              @PathVariable Long tournamentId) {
+        return ApiResponse.of(teamService.findByTournament(tournamentId, principal == null ? null : principal.userId()));
     }
 
     @GetMapping("/{id}")
-    public ApiResponse<TeamResponse> findById(@PathVariable Long id) {
-        return ApiResponse.of(teamService.findById(id));
+    public ApiResponse<TeamResponse> findById(@AuthenticationPrincipal JwtPrincipal principal, @PathVariable Long id) {
+        return ApiResponse.of(teamService.findById(id, principal == null ? null : principal.userId()));
     }
 
     @PostMapping

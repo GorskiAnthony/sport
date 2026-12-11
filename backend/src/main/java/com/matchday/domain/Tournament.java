@@ -29,6 +29,19 @@ public class Tournament {
     @Column(nullable = false)
     private String location;
 
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private TournamentGender gender;
+
+    @Column(name = "points_win", nullable = false)
+    private int pointsWin = 3;
+
+    @Column(name = "points_draw", nullable = false)
+    private int pointsDraw = 1;
+
+    @Column(name = "points_loss", nullable = false)
+    private int pointsLoss = 0;
+
     @Column(name = "start_date", nullable = false)
     private LocalDate startDate;
 
@@ -145,6 +158,38 @@ public class Tournament {
 
     public void setCategory(String category) {
         this.category = category;
+    }
+
+    public TournamentGender getGender() {
+        return gender;
+    }
+
+    public void setGender(TournamentGender gender) {
+        this.gender = gender;
+    }
+
+    public int getPointsWin() {
+        return pointsWin;
+    }
+
+    public void setPointsWin(int pointsWin) {
+        this.pointsWin = pointsWin;
+    }
+
+    public int getPointsDraw() {
+        return pointsDraw;
+    }
+
+    public void setPointsDraw(int pointsDraw) {
+        this.pointsDraw = pointsDraw;
+    }
+
+    public int getPointsLoss() {
+        return pointsLoss;
+    }
+
+    public void setPointsLoss(int pointsLoss) {
+        this.pointsLoss = pointsLoss;
     }
 
     public String getLocation() {

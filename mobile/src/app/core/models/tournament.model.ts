@@ -1,5 +1,6 @@
 import { Match } from './match.model';
 import { Team } from './team.model';
+import { TournamentGender } from '../../shared/utils/scoring';
 
 // Sous-ensemble de frontend/src/app/core/models/tournament.model.ts — la gestion de tournoi
 // (création, édition, équipes, tableau) est portée sur mobile, mais pas les champs PRO
@@ -19,6 +20,10 @@ export interface TournamentSummary {
   maxTeams: number;
   teamsCount: number;
   format: TournamentFormat | null;
+  gender?: TournamentGender | null;
+  pointsWin?: number;
+  pointsDraw?: number;
+  pointsLoss?: number;
 }
 
 export interface TournamentDetail extends Omit<TournamentSummary, 'teamsCount'> {
@@ -32,6 +37,10 @@ export interface TournamentRequest {
   name: string;
   sport: string;
   category: string;
+  gender?: TournamentGender;
+  pointsWin?: number;
+  pointsDraw?: number;
+  pointsLoss?: number;
   location?: string;
   startDate: string;
   endDate: string;

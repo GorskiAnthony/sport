@@ -55,7 +55,7 @@ describe('PublicTournamentPage recordView hook', () => {
       imports: [PublicTournamentPage],
       providers: [
         { provide: TournamentService, useValue: tournamentServiceStub },
-        { provide: TeamService, useValue: { isFollowing: vi.fn().mockReturnValue(of({ following: false })) } },
+        { provide: TeamService, useValue: { getFollowed: vi.fn().mockReturnValue(of([])) } },
         { provide: AuthService, useValue: authServiceStub },
         { provide: ToastService, useValue: {} },
         { provide: LiveUpdateService, useValue: { subscribeToTournament: () => () => {} } },

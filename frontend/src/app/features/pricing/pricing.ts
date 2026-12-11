@@ -11,6 +11,7 @@ import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { Button } from '../../shared/ui/button/button';
 import { BillingPeriod, BillingToggle } from './billing-toggle/billing-toggle';
 import { setPageMeta, setCanonical, setJsonLd } from '../../shared/utils/seo';
+import { FOUNDER_SPOTS, FounderOffer } from '../../shared/ui/founder-offer/founder-offer';
 
 type Pricing =
   | { kind: 'fixed'; price: string; period: string }
@@ -109,6 +110,10 @@ const EVENT_PASS: EventPass = {
 
 const FAQ = [
   {
+    q: "Qu'est-ce que l'offre Clubs fondateurs ?",
+    a: `Les ${FOUNDER_SPOTS} premiers clubs inscrits obtiennent le plan Classic gratuitement et à vie (tournois et équipes illimités). Créez votre compte organisateur : nous activons le plan sur votre compte tant qu'il reste des places.`,
+  },
+  {
     q: 'Puis-je changer de plan à tout moment ?',
     a: 'Oui, vous pouvez passer à un plan supérieur ou inférieur à tout moment. La facturation est calculée au prorata.',
   },
@@ -138,7 +143,7 @@ const FAQ = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-pricing-page',
   standalone: true,
-  imports: [PageHeader, Button, BillingToggle],
+  imports: [PageHeader, Button, BillingToggle, FounderOffer],
   templateUrl: './pricing.html',
 })
 export class PricingPage {
@@ -154,6 +159,11 @@ export class PricingPage {
   readonly loadingPlan = signal<string | null>(null);
   readonly loadingEventPass = signal(false);
   readonly billing = signal<BillingPeriod>('monthly');
+
+  /** Inutile de pousser l'offre à quelqu'un qui a déjà un plan payant. */
+  showFounderOffer(): boolean {
+    return (this.authService.currentUser()?.plan ?? 'FREE') === 'FREE';
+  }
 
   constructor() {
     const document = inject(DOCUMENT);

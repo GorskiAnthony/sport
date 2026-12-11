@@ -71,6 +71,7 @@ public class EventPassService {
                             .build())
                     .setSuccessUrl(clientUrl + "/dashboard/tournaments/new?eventPass=1")
                     .setCancelUrl(clientUrl + "/checkout/cancel")
+                    .setAllowPromotionCodes(true)
                     .putMetadata("userId", String.valueOf(userId))
                     .putMetadata("type", "EVENT_PASS")
                     .build();

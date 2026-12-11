@@ -11,6 +11,14 @@ module.exports = {
       'always',
       ['backend', 'frontend', 'mobile', 'ci', 'deps', 'release'],
     ],
+    // Type additionnel pour les merges de rattrapage --no-ff (voir CLAUDE.md : jamais de
+    // fast-forward de main vers dev) — tous les autres types restent ceux par défaut de
+    // @commitlint/config-conventional.
+    'type-enum': [
+      2,
+      'always',
+      ['build', 'chore', 'ci', 'docs', 'feat', 'fix', 'merge', 'perf', 'refactor', 'revert', 'style', 'test'],
+    ],
   },
   // semantic-release's auto-generated "chore(release)" commits embed the changelog entry
   // (including compare-link URLs) as the commit body, which routinely exceeds the 100-char

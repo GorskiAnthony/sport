@@ -1,6 +1,7 @@
 package com.matchday.dto.tournament;
 
 import com.matchday.domain.Tournament;
+import com.matchday.domain.TournamentGender;
 import com.matchday.domain.TournamentStatus;
 
 import java.time.Instant;
@@ -24,14 +25,19 @@ public record TournamentSummaryResponse(
         Long organizerId,
         int teamsCount,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        TournamentGender gender,
+        int pointsWin,
+        int pointsDraw,
+        int pointsLoss
 ) {
     public static TournamentSummaryResponse from(Tournament t) {
         return new TournamentSummaryResponse(
                 t.getId(), t.getName(), t.getSport(), t.getCategory(), t.getLocation(),
                 t.getStartDate(), t.getEndDate(), t.getStatus(), t.getMaxTeams(), t.getDescription(),
                 t.getFormat(), t.getIcon(), t.isSplitEnabled(), t.getEventPassExpiresAt(), t.getOrganizer().getId(),
-                t.getTeams().size(), t.getCreatedAt(), t.getUpdatedAt()
+                t.getTeams().size(), t.getCreatedAt(), t.getUpdatedAt(),
+                t.getGender(), t.getPointsWin(), t.getPointsDraw(), t.getPointsLoss()
         );
     }
 }

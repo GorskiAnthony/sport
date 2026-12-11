@@ -98,7 +98,7 @@
     } @else if (tournament()!.format === 'GROUP_KNOCKOUT') {
       @if (knockoutMatches().length === 0) {
         <app-round-planning [groups]="groupPhases()" />
-        <app-group-standings [groups]="groupPhases()" />
+        <app-group-standings [groups]="groupPhases()" [points]="tournament()!" />
         <div class="flex justify-end">
           <button
             type="button"

@@ -44,7 +44,7 @@ import { BracketService } from '../../core/services/bracket.service';
 import { TournamentDetail, TournamentFormat } from '../../core/models/tournament.model';
 import { Match } from '../../core/models/match.model';
 import { Team } from '../../core/models/team.model';
-import { FormatPicker } from '../../shared/ui/format-picker/format-picker';
+import { FormatPickerComponent } from '../../shared/ui/format-picker/format-picker';
 import { BreadcrumbComponent, BreadcrumbSegment } from '../../shared/ui/breadcrumb/breadcrumb';
 import { StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge';
 import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state';
@@ -54,7 +54,9 @@ import { groupMatchesIntoRounds, Round } from '../../shared/utils/rounds';
 import { TOURNAMENT_STATUS_COLORS, TOURNAMENT_STATUS_LABELS } from '../../shared/utils/tournament-status';
 import { TOURNAMENT_CATEGORY_LABELS } from '../../shared/utils/tournament-category';
 import { SPORTS } from '../../shared/utils/sports';
-import { CATEGORIES as CATEGORY_LIST } from '../../shared/utils/categories';
+import { categoriesForSport, defaultTeamCategory } from '../../shared/utils/categories';
+import { genderSuffix, TournamentGender } from '../../shared/utils/scoring';
+import { penaltiesLabel } from '../../shared/utils/match-result';
 
 const GROUP_PHASE_PREFIX = 'Groupe ';
 
@@ -63,8 +65,6 @@ interface GroupPhase {
   teams: Team[];
   matches: Match[];
 }
-
-const TEAM_CATEGORIES = CATEGORY_LIST.map((category) => category.label);
 
 /** Portage mobile de frontend/src/app/features/dashboard/tournament-detail/tournament-detail.ts
  *  — même branchement par format, mais avec une liste de tours simplifiée à la place du
@@ -97,7 +97,7 @@ const TEAM_CATEGORIES = CATEGORY_LIST.map((category) => category.label);
     IonIcon,
     IonText,
     IonSpinner,
-    FormatPicker,
+    FormatPickerComponent,
     StatusBadgeComponent,
     EmptyStateComponent,
     MatchRowComponent,
@@ -105,6 +105,7 @@ const TEAM_CATEGORIES = CATEGORY_LIST.map((category) => category.label);
   ],
 })
 export class TournamentDetailPage implements ViewWillEnter {
+  readonly penalties = penaltiesLabel;
   private readonly route = inject(ActivatedRoute);
   private readonly tournamentService = inject(TournamentService);
   private readonly teamService = inject(TeamService);
@@ -115,7 +116,6 @@ export class TournamentDetailPage implements ViewWillEnter {
 
   tournamentId!: number;
 
-  readonly teamCategories = TEAM_CATEGORIES;
 
   readonly tournament = signal<TournamentDetail | null>(null);
   readonly loading = signal(true);
@@ -136,7 +136,10 @@ export class TournamentDetailPage implements ViewWillEnter {
   readonly addingTeam = signal(false);
   readonly editingTeamId = signal<number | null>(null);
   readonly teamName = signal('');
-  readonly teamCategory = signal('U15');
+  readonly teamCategory = signal('');
+  readonly teamCategories = computed(() =>
+    categoriesForSport(this.tournament()?.sport ?? '', this.teamCategory()).map((c) => c.label),
+  );
   readonly teamError = signal<string | null>(null);
   readonly savingTeam = signal(false);
 
@@ -217,8 +220,8 @@ export class TournamentDetailPage implements ViewWillEnter {
     return SPORTS.find((s) => s.id === sport)?.label ?? sport;
   }
 
-  categoryLabel(category: string): string {
-    return TOURNAMENT_CATEGORY_LABELS[category] ?? category;
+  categoryLabel(category: string, gender?: TournamentGender | null): string {
+    return (TOURNAMENT_CATEGORY_LABELS[category] ?? category) + genderSuffix(gender);
   }
 
   roundsFor(matches: Match[], teams: Team[]): Round[] {
@@ -226,7 +229,8 @@ export class TournamentDetailPage implements ViewWillEnter {
   }
 
   standingsFor(group: GroupPhase): Standing[] {
-    return computeStandings(group);
+    const { pointsWin, pointsDraw, pointsLoss } = this.tournament() ?? {};
+    return computeStandings({ ...group, pointsWin, pointsDraw, pointsLoss });
   }
 
   onGroupCountInput(value: string | null | undefined): void {
@@ -301,7 +305,7 @@ export class TournamentDetailPage implements ViewWillEnter {
     this.addingTeam.set(true);
     this.editingTeamId.set(null);
     this.teamName.set('');
-    this.teamCategory.set('U15');
+    this.teamCategory.set(defaultTeamCategory(this.tournament()?.sport ?? '', this.tournament()?.category ?? ''));
     this.teamError.set(null);
   }
 
@@ -323,7 +327,7 @@ export class TournamentDetailPage implements ViewWillEnter {
   }
 
   onTeamCategoryChange(value: string | null | undefined): void {
-    this.teamCategory.set(value ?? 'U15');
+    this.teamCategory.set(value ?? this.teamCategory());
   }
 
   saveTeam(): void {

@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -65,6 +66,30 @@ class TournamentFlowTest {
                         .content(tournamentPayload("Coupe de la Ligue")))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.message").value("Limite de 1 tournoi(s) atteinte sur votre plan."));
+    }
+
+    @Test
+    void genderAndPointsScaleAreSavedAndValidatedOnUpdate() throws Exception {
+        String token = registerAndGetToken("organizer-gender@example.com");
+        String payload = tournamentPayload("Basket Cup").replace("\"maxTeams\":8",
+                "\"maxTeams\":8,\"gender\":\"FEMININ\",\"pointsWin\":2,\"pointsDraw\":0,\"pointsLoss\":1");
+
+        String response = mockMvc.perform(post("/api/tournaments")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType("application/json")
+                        .content(payload))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.gender").value("FEMININ"))
+                .andExpect(jsonPath("$.data.pointsWin").value(2))
+                .andExpect(jsonPath("$.data.pointsLoss").value(1))
+                .andReturn().getResponse().getContentAsString();
+        long id = objectMapper.readTree(response).get("data").get("id").longValue();
+
+        mockMvc.perform(put("/api/tournaments/" + id)
+                        .header("Authorization", "Bearer " + token)
+                        .contentType("application/json")
+                        .content("{\"pointsWin\":99}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
