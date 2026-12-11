@@ -85,3 +85,12 @@ jobs:
       - name: Trigger Dokploy redeploy
         if: github.ref_name == 'dev'
         run: curl -fsS -X POST "${{ secrets.DOKPLOY_DEPLOY_WEBHOOK }}"
+
+      # main: même raison que ci-dessus pour dev — sans ce trigger explicite après le push de
+      # l'image par semantic-release, le déclencheur "On Push" natif de Dokploy (s'il est
+      # configuré sur ce service) redéploierait l'ancien :latest, ou rien ne redéploierait du
+      # tout si ce service n'a aucun autodeploy. Webhook distinct de celui de dev (service Dokploy
+      # différent).
+      - name: Trigger Dokploy redeploy (prod)
+        if: github.ref_name == 'main'
+        run: curl -fsS -X POST "${{ secrets.DOKPLOY_DEPLOY_WEBHOOK_PROD }}"

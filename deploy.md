@@ -342,9 +342,15 @@ sur un service Dokploy de staging séparé, pointé vers un bucket/backup de tes
   changé. Sans ça, Docker réutilise silencieusement l'image déjà présente en local sur le serveur et une
   nouvelle release ne se déploie jamais tant qu'on n'a pas fait un `pull` explicite — c'est le piège classique
   à connaître si un service semble "en retard" après une release.
-- Dans Dokploy, active **Auto Deploy** (webhook) sur le service si tu veux qu'un nouveau `:latest` redéploie
-  automatiquement, ou clique **Redeploy** manuellement après une release (grâce au point ci-dessus, les deux
-  approches repartent bien de l'image la plus récente).
+- **Ne pas activer "Auto Deploy" (On Push) dans Dokploy pour ce service.** Ce déclencheur réagit au push Git
+  lui-même, qui arrive *avant* que la CI ait fini de construire et publier la nouvelle image (2-3 min) — il
+  redéploierait donc l'ancienne image `:latest`, malgré `pull_policy: always` (il n'y a tout simplement rien
+  de nouveau à tirer au moment où il tire). C'est le pattern déjà en place pour `:dev` : chaque
+  `release-*.yml` appelle explicitement, juste après avoir poussé la nouvelle image, le webhook de déploiement
+  du service (`DOKPLOY_DEPLOY_WEBHOOK` pour dev, `DOKPLOY_DEPLOY_WEBHOOK_PROD` pour main — secrets du repo
+  GitHub, à créer dans Dokploy via *Deployments → Webhook* sur le service concerné puis `gh secret set`).
+  Si le service de prod n'a ni ce secret ni Auto Deploy actif, rien ne le redéploie automatiquement : cliquer
+  **Redeploy** à la main après chaque release reste alors nécessaire.
 - Pour figer une version précise plutôt que suivre `:latest`, mets `BACKEND_TAG`/`FRONTEND_TAG`/`MOBILE_TAG` à
   un numéro de version exact (ex. `1.2.0`) dans les variables d'environnement du service.
 
