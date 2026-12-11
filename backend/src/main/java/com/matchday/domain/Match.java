@@ -34,6 +34,13 @@ public class Match {
     @Column(name = "away_score")
     private Integer awayScore;
 
+    /** Tirs au but : départagent un match nul sans modifier le score ni le classement. */
+    @Column(name = "home_penalties")
+    private Integer homePenalties;
+
+    @Column(name = "away_penalties")
+    private Integer awayPenalties;
+
     /** Sportsmanship note out of 10 (10 = exemplaire), entered alongside the score — see
      *  MatchService.updateScore. Independent of homeScore/awayScore: a team can win 5-0 with a
      *  poor fair-play note, or lose 0-5 with a perfect one. */
@@ -113,6 +120,22 @@ public class Match {
 
     public void setAwayTeam(Team awayTeam) {
         this.awayTeam = awayTeam;
+    }
+
+    public Integer getHomePenalties() {
+        return homePenalties;
+    }
+
+    public void setHomePenalties(Integer homePenalties) {
+        this.homePenalties = homePenalties;
+    }
+
+    public Integer getAwayPenalties() {
+        return awayPenalties;
+    }
+
+    public void setAwayPenalties(Integer awayPenalties) {
+        this.awayPenalties = awayPenalties;
     }
 
     public Integer getHomeScore() {

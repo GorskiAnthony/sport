@@ -12,6 +12,7 @@ export const SPORTS: SportOption[] = [
   { id: 'volleyball', label: 'Volleyball', icon: '🏐' },
   { id: 'rugby', label: 'Rugby', icon: '🏉' },
   { id: 'tennis', label: 'Tennis', icon: '🎾' },
+  { id: 'padel', label: 'Padel', icon: '🎾' },
   { id: 'tennis_de_table', label: 'Tennis de table', icon: '🏓' },
   { id: 'badminton', label: 'Badminton', icon: '🏸' },
   { id: 'esport', label: 'Esport', icon: '🎮' },

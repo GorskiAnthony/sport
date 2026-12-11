@@ -24,7 +24,8 @@ import { addIcons } from 'ionicons';
 import { alertCircleOutline } from 'ionicons/icons';
 import { TournamentService } from '../../core/services/tournament.service';
 import { SPORTS } from '../../shared/utils/sports';
-import { CATEGORIES as CATEGORY_LIST } from '../../shared/utils/categories';
+import { categoriesForSport } from '../../shared/utils/categories';
+import { defaultPoints, GENDERS, TournamentGender, toPoints } from '../../shared/utils/scoring';
 import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state';
 import { BreadcrumbComponent, BreadcrumbSegment } from '../../shared/ui/breadcrumb/breadcrumb';
 
@@ -35,8 +36,6 @@ interface FormErrors {
   startDate?: string;
   endDate?: string;
 }
-
-const CATEGORIES = CATEGORY_LIST.map((category) => ({ value: category.id, label: category.label }));
 
 /** Portage mobile de frontend/src/app/features/dashboard/edit-tournament/edit-tournament.ts —
  *  champs de base uniquement, sans règlement personnalisé ni sponsor (réservés au plan PRO,
@@ -79,11 +78,18 @@ export class EditTournamentPage implements ViewWillEnter {
   tournamentId!: number;
 
   readonly sports = SPORTS;
-  readonly categories = CATEGORIES;
+  readonly genders = GENDERS;
+  readonly categories = computed(() =>
+    categoriesForSport(this.sport(), this.category()).map((c) => ({ value: c.id, label: c.label })),
+  );
 
   readonly name = signal('');
   readonly sport = signal('');
   readonly category = signal('');
+  readonly gender = signal('');
+  readonly pointsWin = signal('3');
+  readonly pointsDraw = signal('1');
+  readonly pointsLoss = signal('0');
   readonly location = signal('');
   readonly startDate = signal('');
   readonly endDate = signal('');
@@ -110,6 +116,10 @@ export class EditTournamentPage implements ViewWillEnter {
         this.name.set(tournament.name);
         this.sport.set(tournament.sport);
         this.category.set(tournament.category);
+        this.gender.set(tournament.gender ?? '');
+        this.pointsWin.set(String(tournament.pointsWin ?? 3));
+        this.pointsDraw.set(String(tournament.pointsDraw ?? 1));
+        this.pointsLoss.set(String(tournament.pointsLoss ?? 0));
         this.location.set(tournament.location ?? '');
         this.startDate.set(tournament.startDate);
         this.endDate.set(tournament.endDate);
@@ -129,8 +139,25 @@ export class EditTournamentPage implements ViewWillEnter {
     this.name.set(value ?? '');
   }
 
+  /** ion-select réémet ionChange au remplissage du formulaire : on ignore un sport inchangé, sinon
+   *  le barème enregistré serait remplacé par celui du sport. */
   onSportChange(value: string | null | undefined): void {
-    this.sport.set(value ?? '');
+    const sport = value ?? '';
+    if (sport === this.sport()) return;
+    this.sport.set(sport);
+    if (!categoriesForSport(sport).some((c) => c.id === this.category())) this.category.set('');
+    const points = defaultPoints(sport);
+    this.pointsWin.set(String(points.pointsWin));
+    this.pointsDraw.set(String(points.pointsDraw));
+    this.pointsLoss.set(String(points.pointsLoss));
+  }
+
+  onGenderChange(value: string | null | undefined): void {
+    this.gender.set(value ?? '');
+  }
+
+  onPointsInput(field: 'pointsWin' | 'pointsDraw' | 'pointsLoss', value: string | null | undefined): void {
+    this[field].set(value ?? '');
   }
 
   onCategoryChange(value: string | null | undefined): void {
@@ -188,6 +215,10 @@ export class EditTournamentPage implements ViewWillEnter {
         name: this.name(),
         sport: this.sport(),
         category: this.category(),
+        gender: (this.gender() || undefined) as TournamentGender | undefined,
+        pointsWin: toPoints(this.pointsWin(), defaultPoints(this.sport()).pointsWin),
+        pointsDraw: toPoints(this.pointsDraw(), defaultPoints(this.sport()).pointsDraw),
+        pointsLoss: toPoints(this.pointsLoss(), defaultPoints(this.sport()).pointsLoss),
         // La colonne "location" est NOT NULL en base — toujours envoyer la chaîne (même vide),
         // jamais undefined (qui serait omis du JSON et ferait échouer l'insertion).
         location: this.location(),

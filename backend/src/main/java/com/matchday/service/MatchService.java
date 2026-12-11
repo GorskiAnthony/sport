@@ -22,6 +22,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Objects;
 import java.util.List;
 
 @Service
@@ -59,14 +60,24 @@ public class MatchService {
         }
     }
 
+    /** `requesterId` est nullable — ces deux endpoints sont publics (voir SecurityConfig). Le
+     *  contact (e-mail) des équipes n'est inclus que si l'appelant est l'organisateur du tournoi
+     *  du match — voir MatchResponse.from / TeamResponse.from. */
     @Transactional(readOnly = true)
-    public List<MatchResponse> findByTournament(Long tournamentId) {
-        return matchRepository.findByTournamentIdOrderByDateAsc(tournamentId).stream().map(MatchResponse::from).toList();
+    public List<MatchResponse> findByTournament(Long tournamentId, Long requesterId) {
+        return matchRepository.findByTournamentIdOrderByDateAsc(tournamentId).stream()
+                .map(match -> MatchResponse.from(match, isOrganizerOf(match, requesterId)))
+                .toList();
     }
 
     @Transactional(readOnly = true)
-    public MatchResponse findById(Long id) {
-        return MatchResponse.from(getOrThrow(id));
+    public MatchResponse findById(Long id, Long requesterId) {
+        Match match = getOrThrow(id);
+        return MatchResponse.from(match, isOrganizerOf(match, requesterId));
+    }
+
+    private boolean isOrganizerOf(Match match, Long requesterId) {
+        return requesterId != null && match.getTournament().getOrganizer().getId().equals(requesterId);
     }
 
     @Transactional
@@ -99,6 +110,7 @@ public class MatchService {
         match.setHomeScore(request.homeScore());
         match.setAwayScore(request.awayScore());
         match.setStatus(MatchStatus.FINISHED);
+        applyPenalties(match, request);
 
         Tournament tournament = match.getTournament();
 
@@ -121,6 +133,22 @@ public class MatchService {
         evictTournamentDetailCache(tournament.getId());
 
         return MatchResponse.from(match);
+    }
+
+    /** Le score envoyé remplace tout : sans tirs au but dans la requête, les anciens sont effacés. */
+    private void applyPenalties(Match match, MatchScoreRequest request) {
+        Integer home = request.homePenalties();
+        Integer away = request.awayPenalties();
+        if (home != null || away != null) {
+            if (home == null || away == null || home < 0 || away < 0 || home.equals(away)) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Les tirs au but doivent désigner un vainqueur.");
+            }
+            if (!Objects.equals(request.homeScore(), request.awayScore())) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Les tirs au but ne concernent qu'un match nul.");
+            }
+        }
+        match.setHomePenalties(home);
+        match.setAwayPenalties(away);
     }
 
     /** One tap = one goal, sent immediately (unlike updateScore, which only ever runs once, at
@@ -173,6 +201,8 @@ public class MatchService {
         match.setStatus(MatchStatus.FORFEIT);
         match.setHomeScore(null);
         match.setAwayScore(null);
+        match.setHomePenalties(null);
+        match.setAwayPenalties(null);
 
         Tournament tournament = match.getTournament();
         syncRoundRobinStatus(tournament);

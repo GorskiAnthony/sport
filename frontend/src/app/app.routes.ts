@@ -61,11 +61,6 @@ export const routes: Routes = [
           import('./features/auth/reset-password/reset-password').then((m) => m.ResetPasswordPage),
       },
       {
-        path: 'register/tournament',
-        canActivate: [authGuard],
-        loadComponent: () => import('./features/create-tournament/create-tournament').then((m) => m.CreateTournamentPage),
-      },
-      {
         path: 'register/add-team',
         canActivate: [authGuard],
         loadComponent: () => import('./features/add-team/add-team').then((m) => m.AddTeamPage),

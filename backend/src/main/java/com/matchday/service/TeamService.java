@@ -35,14 +35,25 @@ public class TeamService {
         this.tournamentLiveService = tournamentLiveService;
     }
 
+    /** `requesterId` est nullable : ces deux endpoits sont publics (voir SecurityConfig), donc
+     *  appelables sans authentification. Le contact (e-mail) n'est renvoyé que si l'appelant est
+     *  bien l'organisateur du tournoi — jamais à un spectateur anonyme ni à un autre organisateur
+     *  qui devinerait l'id. */
     @Transactional(readOnly = true)
-    public List<TeamResponse> findByTournament(Long tournamentId) {
-        return teamRepository.findByTournamentIdOrderByNameAsc(tournamentId).stream().map(TeamResponse::from).toList();
+    public List<TeamResponse> findByTournament(Long tournamentId, Long requesterId) {
+        return teamRepository.findByTournamentIdOrderByNameAsc(tournamentId).stream()
+                .map(team -> TeamResponse.from(team, isOwner(team, requesterId)))
+                .toList();
     }
 
     @Transactional(readOnly = true)
-    public TeamResponse findById(Long id) {
-        return TeamResponse.from(getOrThrow(id));
+    public TeamResponse findById(Long id, Long requesterId) {
+        Team team = getOrThrow(id);
+        return TeamResponse.from(team, isOwner(team, requesterId));
+    }
+
+    private boolean isOwner(Team team, Long requesterId) {
+        return requesterId != null && team.getTournament().getOrganizer().getId().equals(requesterId);
     }
 
     @Transactional
@@ -60,7 +71,7 @@ public class TeamService {
         team.setLogo(request.logo());
         team.setContact(request.contact());
 
-        return TeamResponse.from(teamRepository.save(team));
+        return TeamResponse.from(teamRepository.save(team), true);
     }
 
     @Transactional
@@ -77,7 +88,7 @@ public class TeamService {
         if (request.category() != null) team.setCategory(request.category());
         if (request.contact() != null) team.setContact(request.contact());
 
-        return TeamResponse.from(team);
+        return TeamResponse.from(team, true);
     }
 
     /** Public — no team account exists, so any team representative can self-check-in by tapping

@@ -12,6 +12,9 @@
     </span>
     <span class="team away">{{ awayTeamName() }}</span>
   </div>
+  @if (note()) {
+    <div class="meta-line">{{ note() }}</div>
+  }
   @if (phase() || showStatusBadge()) {
     <div class="meta-line">
       @if (phase()) {

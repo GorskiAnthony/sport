@@ -22,7 +22,7 @@
         <ion-card-title>{{ t.name }}</ion-card-title>
       </ion-card-header>
       <ion-card-content>
-        <p class="sport-category">{{ sportLabel(t.sport) }} · {{ categoryLabel(t.category) }}</p>
+        <p class="sport-category">{{ sportLabel(t.sport) }} · {{ categoryLabel(t.category, t.gender) }}</p>
         <p>{{ t.startDate }} – {{ t.endDate }}</p>
         @if (t.location) {
           <p>{{ t.location }}</p>
@@ -65,7 +65,7 @@
           <ion-item class="team-edit-row">
             <ion-input placeholder="Nom" [value]="teamName()" (ionInput)="onTeamNameInput($any($event.detail).value)"></ion-input>
             <ion-select slot="end" interface="action-sheet" [value]="teamCategory()" (ionChange)="onTeamCategoryChange($any($event.detail).value)">
-              @for (c of teamCategories; track c) {
+              @for (c of teamCategories(); track c) {
                 <ion-select-option [value]="c">{{ c }}</ion-select-option>
               }
             </ion-select>
@@ -99,7 +99,7 @@
         <ion-item class="team-edit-row">
           <ion-input placeholder="Nom" [value]="teamName()" (ionInput)="onTeamNameInput($any($event.detail).value)"></ion-input>
           <ion-select slot="end" interface="action-sheet" [value]="teamCategory()" (ionChange)="onTeamCategoryChange($any($event.detail).value)">
-            @for (c of teamCategories; track c) {
+            @for (c of teamCategories(); track c) {
               <ion-select-option [value]="c">{{ c }}</ion-select-option>
             }
           </ion-select>
@@ -155,6 +155,7 @@
                   [awayTeamName]="match.awayTeam.name"
                   [homeScore]="match.homeScore"
                   [awayScore]="match.awayScore"
+                  [note]="penalties(match)"
                   [status]="match.status"
                 />
               }
@@ -189,6 +190,7 @@
             [awayTeamName]="match.awayTeam.name"
             [homeScore]="match.homeScore"
             [awayScore]="match.awayScore"
+            [note]="penalties(match)"
             [status]="match.status"
           />
         }

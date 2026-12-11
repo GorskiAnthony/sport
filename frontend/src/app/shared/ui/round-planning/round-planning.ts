@@ -4,6 +4,7 @@ import { StandingsGroup } from '../group-standings/group-standings';
 import { Match } from '../../../core/models/match.model';
 import { Team } from '../../../core/models/team.model';
 import { Round, groupMatchesIntoRounds } from '../../utils/rounds';
+import { penaltiesLabel } from '../../utils/match-result';
 
 interface PlanningGroup {
   label: string;
@@ -18,6 +19,7 @@ interface PlanningGroup {
   templateUrl: './round-planning.html',
 })
 export class RoundPlanning {
+  readonly penalties = penaltiesLabel;
   readonly groups = input.required<StandingsGroup[]>();
 
   readonly planning = computed<PlanningGroup[]>(() =>

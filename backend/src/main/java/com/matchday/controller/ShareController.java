@@ -42,7 +42,7 @@ public class ShareController {
 
         TournamentDetailResponse tournament;
         try {
-            tournament = tournamentService.findById(id);
+            tournament = tournamentService.findById(id, null);
         } catch (ResourceNotFoundException e) {
             return render(
                     "Tournoi introuvable — Matchday",

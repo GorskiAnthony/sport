@@ -40,6 +40,9 @@
               <span class="text-white text-5xl font-extrabold tabular-nums">{{ match()!.awayScore ?? '–' }}</span>
             </div>
           }
+          @if (penalties(match()!); as shootout) {
+            <p class="text-slate-400 text-xs mt-1">{{ shootout }}</p>
+          }
           <app-status-badge class="inline-block mt-2" [status]="match()!.status" [label]="statusLabel(match()!.status)" />
           @if (match()!.status === 'SCHEDULED') {
             <button type="button" (click)="startMatch()" [disabled]="startingMatch()" class="block mx-auto mt-2 text-xs text-green-400 hover:text-green-300 font-semibold disabled:opacity-50">
@@ -67,6 +70,23 @@
             <input id="away-score" type="number" min="0" [value]="awayScoreInput()" (input)="awayScoreInput.set($any($event.target).value)" class="w-20 bg-[#0D1117] border border-white/10 rounded-lg px-3 py-2 text-sm text-white text-center focus:outline-none focus:ring-2 focus:ring-green-500" />
           </div>
         </div>
+
+        @if (needsPenalties()) {
+          <fieldset>
+            <legend class="text-slate-400 text-xs mb-3">Tirs au but (pour désigner le qualifié)</legend>
+            <div class="flex items-end gap-4">
+              <div class="flex flex-col gap-1.5">
+                <label for="home-penalties" class="text-slate-400 text-xs">{{ match()!.homeTeam.name }}</label>
+                <input id="home-penalties" type="number" min="0" [value]="homePenaltiesInput()" (input)="homePenaltiesInput.set($any($event.target).value)" class="w-20 bg-[#0D1117] border border-white/10 rounded-lg px-3 py-2 text-sm text-white text-center focus:outline-none focus:ring-2 focus:ring-green-500" />
+              </div>
+              <span class="text-slate-400 pb-2">–</span>
+              <div class="flex flex-col gap-1.5">
+                <label for="away-penalties" class="text-slate-400 text-xs">{{ match()!.awayTeam.name }}</label>
+                <input id="away-penalties" type="number" min="0" [value]="awayPenaltiesInput()" (input)="awayPenaltiesInput.set($any($event.target).value)" class="w-20 bg-[#0D1117] border border-white/10 rounded-lg px-3 py-2 text-sm text-white text-center focus:outline-none focus:ring-2 focus:ring-green-500" />
+              </div>
+            </div>
+          </fieldset>
+        }
 
         <div class="pt-5 border-t border-white/10">
           <label class="text-slate-400 text-xs block mb-3">Note fair-play (sur 10)</label>

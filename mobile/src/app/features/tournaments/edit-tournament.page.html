@@ -41,7 +41,7 @@
       <ion-item fill="outline" [class.ion-invalid]="!!errors().category">
         <ion-label position="stacked">Catégorie</ion-label>
         <ion-select interface="action-sheet" [value]="category()" (ionChange)="onCategoryChange($any($event.detail).value)">
-          @for (c of categories; track c.value) {
+          @for (c of categories(); track c.value) {
             <ion-select-option [value]="c.value">{{ c.label }}</ion-select-option>
           }
         </ion-select>
@@ -49,6 +49,30 @@
       @if (errors().category) {
         <ion-text color="danger" class="field-error">{{ errors().category }}</ion-text>
       }
+
+      <ion-item fill="outline">
+        <ion-label position="stacked">Genre</ion-label>
+        <ion-select interface="action-sheet" placeholder="Non précisé" [value]="gender()" (ionChange)="onGenderChange($any($event.detail).value)">
+          @for (g of genders; track g.id) {
+            <ion-select-option [value]="g.id">{{ g.label }}</ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+
+      <ion-item fill="outline">
+        <ion-label position="stacked">Points pour une victoire</ion-label>
+        <ion-input type="number" [value]="pointsWin()" (ionInput)="onPointsInput('pointsWin', $any($event.detail).value)"></ion-input>
+      </ion-item>
+
+      <ion-item fill="outline">
+        <ion-label position="stacked">Points pour un nul</ion-label>
+        <ion-input type="number" [value]="pointsDraw()" (ionInput)="onPointsInput('pointsDraw', $any($event.detail).value)"></ion-input>
+      </ion-item>
+
+      <ion-item fill="outline">
+        <ion-label position="stacked">Points pour une défaite</ion-label>
+        <ion-input type="number" [value]="pointsLoss()" (ionInput)="onPointsInput('pointsLoss', $any($event.detail).value)"></ion-input>
+      </ion-item>
 
       <ion-item fill="outline">
         <ion-label position="stacked">Lieu</ion-label>

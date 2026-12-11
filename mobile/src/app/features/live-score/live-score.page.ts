@@ -19,6 +19,7 @@ import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state';
 import { MatchRowComponent } from '../../shared/ui/match-row/match-row';
 import { MatchRowSkeletonComponent } from '../../shared/ui/match-row-skeleton/match-row-skeleton';
 import { BreadcrumbComponent, BreadcrumbSegment } from '../../shared/ui/breadcrumb/breadcrumb';
+import { penaltiesLabel } from '../../shared/utils/match-result';
 
 @Component({
   selector: 'app-live-score',
@@ -39,6 +40,7 @@ import { BreadcrumbComponent, BreadcrumbSegment } from '../../shared/ui/breadcru
   ],
 })
 export class LiveScorePage implements ViewWillEnter, ViewWillLeave {
+  readonly penalties = penaltiesLabel;
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly matchService = inject(MatchService);

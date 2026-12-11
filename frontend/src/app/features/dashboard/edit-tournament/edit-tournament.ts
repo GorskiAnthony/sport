@@ -7,7 +7,8 @@ import { Button } from '../../../shared/ui/button/button';
 import { FormInput } from '../../../shared/ui/form-input/form-input';
 import { FormSelect, FormSelectOption } from '../../../shared/ui/form-select/form-select';
 import { SPORTS as SPORT_LIST } from '../../../shared/utils/sports';
-import { CATEGORIES as CATEGORY_LIST } from '../../../shared/utils/categories';
+import { categoriesForSport } from '../../../shared/utils/categories';
+import { defaultPoints, GENDERS, TournamentGender, toPoints } from '../../../shared/utils/scoring';
 
 interface FormErrors {
   name?: string;
@@ -22,10 +23,7 @@ const SPORTS: FormSelectOption[] = SPORT_LIST.map((sport) => ({
   label: `${sport.label} ${sport.icon}`,
 }));
 
-const CATEGORIES: FormSelectOption[] = CATEGORY_LIST.map((category) => ({
-  value: category.id,
-  label: category.label,
-}));
+const GENDER_OPTIONS: FormSelectOption[] = GENDERS.map((g) => ({ value: g.id, label: g.label }));
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,7 +42,10 @@ export class DashboardEditTournamentPage implements OnInit {
   readonly isPro = computed(() => this.authService.currentUser()?.plan === 'PRO');
 
   readonly sports = SPORTS;
-  readonly categories = CATEGORIES;
+  readonly genders = GENDER_OPTIONS;
+  readonly categories = computed(() =>
+    categoriesForSport(this.sport(), this.category()).map((c) => ({ value: c.id, label: c.label })),
+  );
 
   private readonly tournamentId = Number(this.route.snapshot.paramMap.get('id'));
 
@@ -55,6 +56,10 @@ export class DashboardEditTournamentPage implements OnInit {
   readonly name = signal('');
   readonly sport = signal('');
   readonly category = signal('');
+  readonly gender = signal('');
+  readonly pointsWin = signal('3');
+  readonly pointsDraw = signal('1');
+  readonly pointsLoss = signal('0');
   readonly location = signal('');
   readonly startDate = signal('');
   readonly endDate = signal('');
@@ -86,6 +91,10 @@ export class DashboardEditTournamentPage implements OnInit {
         this.name.set(tournament.name);
         this.sport.set(tournament.sport);
         this.category.set(tournament.category);
+        this.gender.set(tournament.gender ?? '');
+        this.pointsWin.set(String(tournament.pointsWin ?? 3));
+        this.pointsDraw.set(String(tournament.pointsDraw ?? 1));
+        this.pointsLoss.set(String(tournament.pointsLoss ?? 0));
         this.location.set(tournament.location ?? '');
         this.startDate.set(tournament.startDate);
         this.endDate.set(tournament.endDate);
@@ -114,6 +123,15 @@ export class DashboardEditTournamentPage implements OnInit {
     reader.readAsDataURL(file);
   }
 
+  /** Un changement de sport vide la catégorie qui n'y existe pas et repropose le barème usuel. */
+  onSportChange(): void {
+    if (!categoriesForSport(this.sport()).some((c) => c.id === this.category())) this.category.set('');
+    const points = defaultPoints(this.sport());
+    this.pointsWin.set(String(points.pointsWin));
+    this.pointsDraw.set(String(points.pointsDraw));
+    this.pointsLoss.set(String(points.pointsLoss));
+  }
+
   private validate(): FormErrors {
     const next: FormErrors = {};
     if (!this.name().trim()) next.name = 'Requis.';
@@ -138,6 +156,10 @@ export class DashboardEditTournamentPage implements OnInit {
         name: this.name(),
         sport: this.sport(),
         category: this.category(),
+        gender: (this.gender() || undefined) as TournamentGender | undefined,
+        pointsWin: toPoints(this.pointsWin(), defaultPoints(this.sport()).pointsWin),
+        pointsDraw: toPoints(this.pointsDraw(), defaultPoints(this.sport()).pointsDraw),
+        pointsLoss: toPoints(this.pointsLoss(), defaultPoints(this.sport()).pointsLoss),
         location: this.location(),
         startDate: this.startDate(),
         endDate: this.endDate(),

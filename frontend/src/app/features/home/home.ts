@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { LucideTrophy, LucideShuffle, LucideChartColumn, LucideLink2, LucideMapPin } from '@lucide/angular';
 import { Button } from '../../shared/ui/button/button';
 import { SportIcon } from '../../shared/ui/sport-icon/sport-icon';
+import { FounderOffer } from '../../shared/ui/founder-offer/founder-offer';
 import { TournamentService } from '../../core/services/tournament.service';
 import { TournamentSummary } from '../../core/models/tournament.model';
 import { setPageMeta } from '../../shared/utils/seo';
@@ -21,7 +22,7 @@ interface Stat {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-home-page',
   standalone: true,
-  imports: [Button, RouterLink, SportIcon, NgOptimizedImage, LucideTrophy, LucideShuffle, LucideChartColumn, LucideLink2, LucideMapPin],
+  imports: [Button, RouterLink, SportIcon, FounderOffer,NgOptimizedImage, LucideTrophy, LucideShuffle, LucideChartColumn, LucideLink2, LucideMapPin],
   templateUrl: './home.html',
 })
 export class HomePage implements OnInit {

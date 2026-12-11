@@ -86,6 +86,36 @@ class GroupStandingsCalculatorTest {
     }
 
     @Test
+    void breaksAFullTieByHeadToHead() {
+        Team a = new Team("A", "u15", tournament);
+        Team b = new Team("B", "u15", tournament);
+        Team c = new Team("C", "u15", tournament);
+        Team d = new Team("D", "u15", tournament);
+
+        // A et B : 3 points, différence 0, 1 but marqué. B a gagné leur confrontation.
+        List<GroupStandingsCalculator.Standing> standings = GroupStandingsCalculator.compute(List.of(
+                finished(b, a, 1, 0),
+                finished(a, c, 1, 0),
+                finished(d, b, 1, 0)));
+
+        assertThat(standings).extracting(GroupStandingsCalculator.Standing::team)
+                .containsSubsequence(b, a);
+    }
+
+    @Test
+    void appliesTheTournamentPointsScale() {
+        tournament.setPointsWin(2);
+        tournament.setPointsDraw(0);
+        tournament.setPointsLoss(1);
+        Team a = new Team("A", "u15", tournament);
+        Team b = new Team("B", "u15", tournament);
+
+        List<GroupStandingsCalculator.Standing> standings = GroupStandingsCalculator.compute(List.of(finished(a, b, 80, 60)));
+
+        assertThat(standings).extracting(GroupStandingsCalculator.Standing::points).containsExactly(2, 1);
+    }
+
+    @Test
     void ignoresUnfinishedMatchesForScoringButStillCountsTeams() {
         Team a = new Team("A", "u15", tournament);
         Team b = new Team("B", "u15", tournament);

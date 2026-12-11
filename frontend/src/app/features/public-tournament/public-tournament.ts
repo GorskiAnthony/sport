@@ -19,6 +19,8 @@ import { formatDateFr } from '../../shared/utils/date';
 import { setPageMeta, setJsonLd, setCanonical } from '../../shared/utils/seo';
 import { LucideStar } from '@lucide/angular';
 import { Meta, Title } from '@angular/platform-browser';
+import { genderSuffix, TournamentGender } from '../../shared/utils/scoring';
+import { penaltiesLabel } from '../../shared/utils/match-result';
 
 interface PhaseGroup {
   label: string;
@@ -35,6 +37,7 @@ const GROUP_PHASE_PREFIX = 'Groupe ';
   templateUrl: './public-tournament.html',
 })
 export class PublicTournamentPage implements OnInit, OnDestroy {
+  readonly penalties = penaltiesLabel;
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly tournamentService = inject(TournamentService);
@@ -172,7 +175,7 @@ export class PublicTournamentPage implements OnInit, OnDestroy {
           url: canonicalUrl,
         }, 'event');
         if (initial && this.auth.isAuthenticated()) {
-          this.loadFollowedState(tournament);
+          this.loadFollowedState();
           this.tournamentService.recordView(this.tournamentId).subscribe({ error: () => {} });
         }
       },
@@ -180,15 +183,10 @@ export class PublicTournamentPage implements OnInit, OnDestroy {
     });
   }
 
-  private loadFollowedState(tournament: TournamentDetail): void {
-    tournament.teams.forEach((team) => {
-      this.teamService.isFollowing(team.id).subscribe({
-        next: ({ following }) => {
-          if (following) {
-            this.followedTeamIds.update((set) => new Set(set).add(team.id));
-          }
-        },
-      });
+  /** Une seule requête pour toutes les équipes suivies, quel que soit leur nombre au tournoi. */
+  private loadFollowedState(): void {
+    this.teamService.getFollowed().subscribe({
+      next: (teams) => this.followedTeamIds.set(new Set(teams.map((team) => team.id))),
     });
   }
 
@@ -200,8 +198,8 @@ export class PublicTournamentPage implements OnInit, OnDestroy {
     return SPORT_LABELS[sport] ?? sport;
   }
 
-  categoryLabel(category: string): string {
-    return TOURNAMENT_CATEGORY_LABELS[category] ?? category;
+  categoryLabel(category: string, gender?: TournamentGender | null): string {
+    return (TOURNAMENT_CATEGORY_LABELS[category] ?? category) + genderSuffix(gender);
   }
 
   isForfeited(match: Match, teamId: number): boolean {

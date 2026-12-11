@@ -9,6 +9,8 @@ export interface Match {
   awayTeam: Team;
   homeScore: number | null;
   awayScore: number | null;
+  homePenalties?: number | null;
+  awayPenalties?: number | null;
   homeFairPlay: number | null;
   awayFairPlay: number | null;
   forfeitedTeamId: number | null;
@@ -38,4 +40,6 @@ export interface MatchScoreRequest {
   awayScore: number;
   homeFairPlay?: number;
   awayFairPlay?: number;
+  homePenalties?: number;
+  awayPenalties?: number;
 }

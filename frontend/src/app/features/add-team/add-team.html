@@ -29,7 +29,7 @@
 
         <app-form-input id="t-name" label="Nom de l'équipe" placeholder="Paris FC" [(value)]="name" [required]="true" />
         <app-form-input id="t-club" label="Club" placeholder="Football Club de Paris" [(value)]="club" />
-        <app-form-select id="t-cat" label="Catégorie" [options]="categories" [(value)]="category" />
+        <app-form-select id="t-cat" label="Catégorie" [options]="categories()" [(value)]="category" />
         <app-form-input id="t-contact" label="Contact" type="email" placeholder="contact@club.fr" [(value)]="contact" />
         <app-button [text]="loading() ? 'Ajout…' : 'Ajouter l\'équipe'" variant="primary" type="submit" [disabled]="loading()" className="w-full justify-center py-3" />
       </form>

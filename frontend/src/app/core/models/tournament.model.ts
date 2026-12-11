@@ -1,5 +1,6 @@
 import { Match } from './match.model';
 import { Team } from './team.model';
+import { TournamentGender } from '../../shared/utils/scoring';
 
 export type TournamentStatus = 'UPCOMING' | 'ONGOING' | 'FINISHED';
 
@@ -13,6 +14,10 @@ export interface TournamentSummary {
   endDate: string;
   status: TournamentStatus;
   maxTeams: number;
+  gender?: TournamentGender | null;
+  pointsWin?: number;
+  pointsDraw?: number;
+  pointsLoss?: number;
   description: string | null;
   format: string | null;
   icon: string | null;
@@ -58,6 +63,10 @@ export interface TournamentRequest {
   name: string;
   sport: string;
   category: string;
+  gender?: TournamentGender;
+  pointsWin?: number;
+  pointsDraw?: number;
+  pointsLoss?: number;
   location?: string;
   startDate: string;
   endDate: string;

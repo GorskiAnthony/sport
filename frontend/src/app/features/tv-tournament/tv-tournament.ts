@@ -13,6 +13,8 @@ import { SportIcon } from '../../shared/ui/sport-icon/sport-icon';
 import { GroupStandings, StandingsGroup } from '../../shared/ui/group-standings/group-standings';
 import { BracketTree } from '../../shared/ui/bracket-tree/bracket-tree';
 import { SPORT_LABELS, TOURNAMENT_CATEGORY_LABELS } from '../../shared/utils/labels';
+import { genderSuffix, TournamentGender } from '../../shared/utils/scoring';
+import { penaltiesLabel, winnerTeamId } from '../../shared/utils/match-result';
 
 type Slide = 'live' | 'standings' | 'bracket';
 
@@ -189,15 +191,10 @@ export class TvTournamentPage implements OnInit, OnDestroy {
     return SPORT_LABELS[sport] ?? sport;
   }
 
-  categoryLabel(category: string): string {
-    return TOURNAMENT_CATEGORY_LABELS[category] ?? category;
+  categoryLabel(category: string, gender?: TournamentGender | null): string {
+    return (TOURNAMENT_CATEGORY_LABELS[category] ?? category) + genderSuffix(gender);
   }
 
-  winnerTeamId(match: Match): number | null {
-    if (match.status === 'FORFEIT') {
-      return match.forfeitedTeamId === match.homeTeam.id ? match.awayTeam.id : match.homeTeam.id;
-    }
-    if (match.homeScore === null || match.awayScore === null || match.homeScore === match.awayScore) return null;
-    return match.homeScore > match.awayScore ? match.homeTeam.id : match.awayTeam.id;
-  }
+  readonly winnerTeamId = winnerTeamId;
+  readonly penalties = penaltiesLabel;
 }

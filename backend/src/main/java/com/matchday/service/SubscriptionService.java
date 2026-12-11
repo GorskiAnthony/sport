@@ -72,6 +72,8 @@ public class SubscriptionService {
                             .build())
                     .setSuccessUrl(clientUrl + "/checkout/success?plan=" + plan.toLowerCase(Locale.ROOT))
                     .setCancelUrl(clientUrl + "/checkout/cancel")
+                    // Affiche le champ "code promo" ; les codes se gèrent dans le dashboard Stripe.
+                    .setAllowPromotionCodes(true)
                     .putMetadata("userId", String.valueOf(userId))
                     .putMetadata("plan", plan.toUpperCase(Locale.ROOT))
                     .putMetadata("priceId", priceId)

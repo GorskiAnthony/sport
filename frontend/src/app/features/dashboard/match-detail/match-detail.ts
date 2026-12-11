@@ -9,6 +9,7 @@ import { MATCH_STATUS_LABELS } from '../../../shared/utils/labels';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
 import { ConfirmModal } from '../../../shared/ui/confirm-modal/confirm-modal';
 import { Team } from '../../../core/models/team.model';
+import { isKnockoutPhase, penaltiesLabel } from '../../../shared/utils/match-result';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,6 +33,18 @@ export class DashboardMatchDetailPage implements OnInit {
   readonly homeFairPlayInput = signal('');
   readonly awayFairPlayInput = signal('');
   readonly saving = signal(false);
+
+  readonly homePenaltiesInput = signal('');
+  readonly awayPenaltiesInput = signal('');
+  readonly penalties = penaltiesLabel;
+  /** Tirs au but demandés seulement pour un nul hors phase de poules. */
+  readonly needsPenalties = computed(
+    () =>
+      isKnockoutPhase(this.match()?.phase ?? null) &&
+      this.homeScoreInput() !== '' &&
+      Number(this.homeScoreInput()) === Number(this.awayScoreInput()) &&
+      this.awayScoreInput() !== '',
+  );
   readonly pendingForfeit = signal<Team | null>(null);
   readonly recordingForfeit = signal(false);
   readonly startingMatch = signal(false);
@@ -51,6 +64,8 @@ export class DashboardMatchDetailPage implements OnInit {
         this.match.set(match);
         this.homeScoreInput.set(match.homeScore !== null ? String(match.homeScore) : '');
         this.awayScoreInput.set(match.awayScore !== null ? String(match.awayScore) : '');
+        this.homePenaltiesInput.set(match.homePenalties != null ? String(match.homePenalties) : '');
+        this.awayPenaltiesInput.set(match.awayPenalties != null ? String(match.awayPenalties) : '');
         this.homeFairPlayInput.set(match.homeFairPlay !== null ? String(match.homeFairPlay) : '');
         this.awayFairPlayInput.set(match.awayFairPlay !== null ? String(match.awayFairPlay) : '');
         this.loading.set(false);
@@ -89,8 +104,20 @@ export class DashboardMatchDetailPage implements OnInit {
       }
     }
 
+    let homePenalties: number | undefined;
+    let awayPenalties: number | undefined;
+    if (this.needsPenalties() && (this.homePenaltiesInput() || this.awayPenaltiesInput())) {
+      homePenalties = Number(this.homePenaltiesInput());
+      awayPenalties = Number(this.awayPenaltiesInput());
+      const isCount = (n: number) => Number.isInteger(n) && n >= 0;
+      if (!isCount(homePenalties) || !isCount(awayPenalties) || homePenalties === awayPenalties) {
+        this.toast.error('Les tirs au but doivent désigner un vainqueur.');
+        return;
+      }
+    }
+
     this.saving.set(true);
-    this.matchService.updateScore(match.id, { homeScore, awayScore, homeFairPlay, awayFairPlay }).subscribe({
+    this.matchService.updateScore(match.id, { homeScore, awayScore, homeFairPlay, awayFairPlay, homePenalties, awayPenalties }).subscribe({
       next: (updated) => {
         this.match.set(updated);
         this.saving.set(false);

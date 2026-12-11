@@ -71,8 +71,9 @@ public class TournamentController {
     }
 
     @GetMapping("/{id}")
-    public ApiResponse<TournamentDetailResponse> findById(@PathVariable Long id) {
-        return ApiResponse.of(tournamentService.findById(id));
+    public ApiResponse<TournamentDetailResponse> findById(@AuthenticationPrincipal JwtPrincipal principal,
+                                                             @PathVariable Long id) {
+        return ApiResponse.of(tournamentService.findById(id, principal == null ? null : principal.userId()));
     }
 
     @PostMapping

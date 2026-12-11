@@ -6,6 +6,12 @@
     subtitle="Aucune surprise, aucun frais caché. Commencez gratuitement et évoluez quand vous en avez besoin."
   />
 
+  @if (showFounderOffer()) {
+    <div class="mb-10">
+      <app-founder-offer variant="compact" />
+    </div>
+  }
+
   <div class="flex justify-center mb-8">
     <app-billing-toggle [(period)]="billing" />
   </div>

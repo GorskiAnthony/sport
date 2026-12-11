@@ -7,6 +7,7 @@ import { SPORT_ICONS, SPORT_LABELS, TOURNAMENT_CATEGORY_LABELS, TOURNAMENT_STATU
 import { SPORTS } from '../../../shared/utils/sports';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
 import { LucideBell } from '@lucide/angular';
+import { genderSuffix, TournamentGender } from '../../../shared/utils/scoring';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,8 +52,8 @@ export class SpectatorHomePage implements OnInit {
     return SPORT_LABELS[sport] ?? sport;
   }
 
-  categoryLabel(category: string): string {
-    return TOURNAMENT_CATEGORY_LABELS[category] ?? category;
+  categoryLabel(category: string, gender?: TournamentGender | null): string {
+    return (TOURNAMENT_CATEGORY_LABELS[category] ?? category) + genderSuffix(gender);
   }
 
   statusLabel(status: string): string {
