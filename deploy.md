@@ -342,15 +342,22 @@ sur un service Dokploy de staging séparé, pointé vers un bucket/backup de tes
   changé. Sans ça, Docker réutilise silencieusement l'image déjà présente en local sur le serveur et une
   nouvelle release ne se déploie jamais tant qu'on n'a pas fait un `pull` explicite — c'est le piège classique
   à connaître si un service semble "en retard" après une release.
-- **Ne pas activer "Auto Deploy" (On Push) dans Dokploy pour ce service.** Ce déclencheur réagit au push Git
-  lui-même, qui arrive *avant* que la CI ait fini de construire et publier la nouvelle image (2-3 min) — il
-  redéploierait donc l'ancienne image `:latest`, malgré `pull_policy: always` (il n'y a tout simplement rien
-  de nouveau à tirer au moment où il tire). C'est le pattern déjà en place pour `:dev` : chaque
-  `release-*.yml` appelle explicitement, juste après avoir poussé la nouvelle image, le webhook de déploiement
-  du service (`DOKPLOY_DEPLOY_WEBHOOK` pour dev, `DOKPLOY_DEPLOY_WEBHOOK_PROD` pour main — secrets du repo
-  GitHub, à créer dans Dokploy via *Deployments → Webhook* sur le service concerné puis `gh secret set`).
-  Si le service de prod n'a ni ce secret ni Auto Deploy actif, rien ne le redéploie automatiquement : cliquer
-  **Redeploy** à la main après chaque release reste alors nécessaire.
+- **Ne pas activer "Autodeploy" (Trigger Type "On Push" ou "On Tag") dans Dokploy sur le service de prod.**
+  Les deux réagissent à un événement Git (le push de la branche ou du tag) qui arrive *avant* que la CI ait
+  fini de construire et publier la nouvelle image (2-3 min) : "On Push" parce que le workflow de release
+  démarre après coup, et "On Tag" parce que semantic-release pousse le tag pendant sa phase *prepare*, qui se
+  termine avant la phase *publish* où `docker push` tourne réellement (voir
+  [semantic-release/git#405](https://github.com/semantic-release/git/issues/405)). Dans les deux cas,
+  Dokploy redéploierait l'ancienne image `:latest`, malgré `pull_policy: always` (il n'y a tout simplement
+  rien de nouveau à tirer au moment où il tire).
+  Pour `:dev`, ce problème est contourné différemment : Autodeploy reste désactivé, et chaque `release-*.yml`
+  sonne explicitement le webhook de déploiement du service (`DOKPLOY_DEPLOY_WEBHOOK`) juste après avoir
+  poussé la nouvelle image. Ça ne marche que parce que ce webhook est littéralement le même déclencheur que le
+  toggle Autodeploy côté Dokploy (vérifié : désactivé, il répond `400 Automatic deployments are disabled`) —
+  il n'existe donc **pas** de webhook indépendant qu'on pourrait sonner après coup sans réactiver aussi le
+  déclenchement automatique sur chaque push/tag. Pour le service de prod, laisser Autodeploy désactivé et
+  cliquer **Redeploy** à la main dans Dokploy après chaque release reste donc la méthode fiable, à moins de
+  scripter un déclenchement via l'API authentifiée de Dokploy (clé API, Settings → API Keys — non exploré ici).
 - Pour figer une version précise plutôt que suivre `:latest`, mets `BACKEND_TAG`/`FRONTEND_TAG`/`MOBILE_TAG` à
   un numéro de version exact (ex. `1.2.0`) dans les variables d'environnement du service.
 

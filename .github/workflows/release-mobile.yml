@@ -87,11 +87,11 @@ jobs:
         if: github.ref_name == 'dev'
         run: curl -fsS -X POST "${{ secrets.DOKPLOY_DEPLOY_WEBHOOK }}"
 
-      # main: même raison que ci-dessus pour dev — sans ce trigger explicite après le push de
-      # l'image par semantic-release, le déclencheur "On Push" natif de Dokploy (s'il est
-      # configuré sur ce service) redéploierait l'ancien :latest, ou rien ne redéploierait du
-      # tout si ce service n'a aucun autodeploy. Webhook distinct de celui de dev (service Dokploy
-      # différent).
-      - name: Trigger Dokploy redeploy (prod)
-        if: github.ref_name == 'main'
-        run: curl -fsS -X POST "${{ secrets.DOKPLOY_DEPLOY_WEBHOOK_PROD }}"
+      # Pas d'équivalent pour main : sur ce service Dokploy, l'endpoint webhook EST le toggle
+      # Autodeploy (désactivé => 400 "Automatic deployments are disabled"), donc impossible de
+      # l'appeler après coup sans réactiver aussi le déclenchement natif "On Push"/"On Tag" — qui
+      # redéploierait prématurément, avant que le `docker push` ci-dessus n'ait eu lieu (le tag
+      # Git, comme le push lui-même, part pendant la phase "prepare" de semantic-release, donc
+      # avant la phase "publish" où `docker push` tourne réellement — voir
+      # https://github.com/semantic-release/git/issues/405). Redeploy manuel dans Dokploy après
+      # chaque release stable — voir deploy.md, section "Mises à jour".
